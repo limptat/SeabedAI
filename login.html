@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="format-detection" content="telephone=no" />
   <title>SeabedAI</title>
-  <meta name="claude:search" content="Login page of SeabedAI, ASH's AI interpretation platform for offshore survey data. Sign in with a username and password from your administrator, or explore the demo as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is the sea floor: sand ripples in perspective fading into deep water, with caustic light drifting slowly over them and marine snow sinking through the water. Dark and light mode." />
-  <meta name="theme-color" content="#04111A" />
+  <meta name="claude:search" content="Login page of SeabedAI, ASH's AI interpretation platform for offshore survey data. Sign in with a username and password from your administrator, or explore the demo as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is the sea floor: sand ripples in perspective fading into deep water, with caustic light drifting slowly over them, marine snow sinking through the water, and the sand now and then lifting over something hidden beneath it. Dark and light mode." />
+  <meta name="theme-color" content="#030F18" />
 
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <script src="assets/js/theme.js"></script>
@@ -24,12 +25,13 @@
     <!-- ▼ app-brand-panel: the seabed floor -->
     <section class="floor-panel relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="SeabedAI">
 
-      <!-- Deep water: light from the surface far above, Signature Blue rising from the floor -->
+      <!-- The water: deep ocean blue at night, lighter towards the surface far above -->
       <div class="floor-sky absolute inset-0 -z-20"></div>
 
       <!-- The seabed floor: the solid ground at the bottom of the sea, seen from just above it. Sand ripples in
            perspective fade into deep water; caustic light drifts slowly over them and glints on the crests;
-           marine snow sinks through the water. Drawn by login.js; colours from the --floor-* values in src/styles.css. -->
+           marine snow sinks through the water. Now and then the sand lifts over something hidden beneath it: the ripples rise and drape
+           over its shape, softly lit, then settle back while another rises somewhere else. Drawn by login.js; colours from the --floor-* values in src/styles.css. -->
       <canvas class="floor-lines absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
       <canvas class="floor-light absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
 
@@ -49,7 +51,7 @@
           Know what<br />lies below
         </p>
         <p class="mt-6 hidden max-w-[36rem] text-lg leading-relaxed text-balance text-ice/70 sm:block sm:text-xl">
-          <span class="block text-ice">Seabed intelligence from every survey line.</span> <span class="block">AI interprets side-scan, sub-bottom and multibeam data. Only what your specialists approve is released.</span>
+          <span class="block text-ice">Seabed intelligence from every survey line.</span> <span class="block">AI interprets side-scan, sub-bottom and multibeam data.</span>
         </p>
       </div>
     </section>
@@ -109,7 +111,7 @@
               <div class="flex items-baseline justify-between gap-3">
                 <label for="password" class="block text-sm font-medium text-ice">Password</label>
                 <button type="button" data-forgot aria-expanded="false" aria-controls="forgot-note"
-                        class="cursor-pointer rounded-sm text-sm font-medium text-electric outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea">
+                        class="tap cursor-pointer rounded-sm text-sm font-medium text-electric outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea">
                   Forgot password?
                 </button>
               </div>

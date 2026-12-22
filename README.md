@@ -14,11 +14,11 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is **the seabed floor**: rippled sand at the bottom of the sea, fading into deep water, with light from the surface drifting slowly across it. With no workspace yet, signing in shows a *You're signed in* view with **Sign out**. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is **the seabed floor**: rippled sand at the bottom of the sea, fading into deep water, with light from the surface drifting slowly across it and the sand now and then lifting over something hidden beneath it. With no workspace yet, signing in shows a *You're signed in* view with **Sign out**. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The choice is remembered on every page and in every open tab, and the seabed floor recolours where it is.
-- Watch the brand panel. Light from the surface drifts slowly over the sand ripples, and where it crosses a crest the crest glints; a few flakes of marine snow sink through the water. Nothing hurries: like the AIROV and Smart GeoRisk panels, it sits quietly behind the headline.
+- Watch the brand panel. Light from the surface drifts slowly over the sand ripples, and where it crosses a crest the crest glints; a few flakes of marine snow sink through the water. Now and then the sand lifts over something hidden beneath it: the ripples rise and drape over its shape, finer lines appear on it, softly lit, and it settles back flat while another rises somewhere else. It is the headline, *Know what lies below*, as a picture. Nothing hurries: like the AIROV and Smart GeoRisk panels, it sits quietly behind the headline.
 - Sign in with any username and the password `wrong` to see the error, then use **Forgot password?**.
 - Choose **Explore the demo**, pick a seat and enter. **Sign out** brings you back.
 - Make the window narrow: the brand panel becomes a slim banner over the form, and the floor keeps drifting in it.
@@ -63,25 +63,25 @@ npm run build   # one-off, minified
 
 ## Design tokens (`src/styles.css`)
 
-SeabedAI uses the same token roles and component classes as AIROV and Smart GeoRisk, so the ASH products feel like one family. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared ASH colours; they are also the colours of the SeabedAI logo. SeabedAI has its own deep-water surfaces.
+SeabedAI uses the same token roles and component classes as AIROV and Smart GeoRisk, so the ASH products feel like one family. Signature Blue, Sea Blue, Electric Cyan and Aqua Teal are shared ASH colours; they are also the colours of the SeabedAI logo. SeabedAI has its own deep-ocean surfaces: one blue, from the brand panel down almost to black.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments (the depth rising behind the login's seabed floor) |
+| `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments; the ripple lines on the login's seabed floor by day |
 | `sea` | `#026BE3` | `#026BE3` | *AI* in the wordmark; primary buttons |
 | `electric` | `#00CCFF` | `#0079A8` | *Seabed* in the wordmark; focus, selection, signal; the light glinting on the login's seabed floor |
 | `aqua` | `#45D6C5` | `#00857A` | Aqua Teal, an ASH brand colour. Not for status (use `ok`) |
 | `ice` | `#E8F2F6` | `#0A1A25` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
-| `abyss` | `#04111A` | `#EEF4F7` | Page background |
-| `trench` | `#0A1B26` | `#FFFFFF` | Panels |
-| `hull` | `#112532` | `#FFFFFF` | Raised controls, menus |
-| `deep` | `#01080D` | `#01080D` | The deepest water, the same in both modes: the login brand panel in dark mode |
+| `abyss` | `#030F18` | `#EEF4F7` | Page background |
+| `trench` | `#071A27` | `#FFFFFF` | Panels |
+| `hull` | `#0F2838` | `#FFFFFF` | Raised controls, menus |
+| `deep` | `#03253F` | `#03253F` | Deep ocean, the same in both modes: the login brand panel in dark mode, large brand grounds |
 | `ok` | `#4ADE80` | `#15803D` | System green: done, valid, approved, live |
 | `warn` | `#FBBF24` | `#B45309` | System amber: needs attention, waiting |
 | `alert` | `#F87171` | `#C8323F` | System red: blocked, missing, errors, destructive actions |
 | `info` | `#A5B4FC` | `#4F46E5` | System indigo: information, in review |
 | `ok-mark`, `warn-mark`, `alert-mark` | as above | `#16A34A`, `#F59E0B`, `#DC2626` | The fill of the solid state marks (brighter by day); the icon on them is `on-mark` (ink at night, white by day; always ink on amber) |
-| `mist` | `#8B9FAD` | `#566A7A` | Neutral metadata |
+| `mist` | `#8CA3B3` | `#566A7A` | Neutral metadata |
 | `shade` | `#000` | navy at 40% | Drop shadows (`shadow-shade/50`) |
 
 The token names describe a role, so in light mode `ice` is the dark text colour and `abyss` is the light page.
@@ -101,13 +101,15 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 - The layout is the same as AIROV's and Smart GeoRisk's: the brand panel on the left, the entry panel on the right from 1024px wide, and stacked below that.
 - **The seabed floor** is SeabedAI's brand moment: the solid ground at the bottom of the sea, seen from just above it, drawn on two canvases by `login.js`. It is subtle on purpose, like the AIROV and Smart GeoRisk panels: it sits behind the headline and never asks for attention.
-  - **The ground.** Sand ripples run across the floor as fine lines, in perspective, closer together towards the horizon, about a fifth of the way down the panel. They follow the gentle rise and fall of the ground, meander a little as real ripples do, and fade into deep water in the distance. The floor is drawn from a fixed seed, so it is the same on every visit: it is the brand, not a survey.
+  - **The ground.** Sand ripples run across the floor as fine lines, in perspective, closer together the further away they lie, from the bottom of the panel up to just below the logo. They follow the gentle rise and fall of the ground, meander a little as real ripples do, and fade into deep water in the distance. The floor is drawn from a fixed seed, so it is the same on every visit: it is the brand, not a survey.
   - **The light.** Caustics from the surface, far above, drift slowly over the floor: two webs of light moving across each other, laid on the ground in perspective. Where the light crosses a ripple crest, the crest glints in Electric Cyan (Sea Blue by day); between the crests there is only a faint wash.
   - **Marine snow.** A few flakes sink slowly through the water, nearer ones a little larger and quicker.
-  - **Cost.** The ripples are drawn once for each size and colour mode (`canvas.floor-lines`); only the light and the snow are drawn each frame (`canvas.floor-light`), from a small web of light made once. It holds 60 frames a second.
-  - **Colours** come from `--floor-*` in `src/styles.css`: the ripple lines and their strength, the glint and its strength, the wash, and the snow. Changing the mode redraws the floor in its new colours.
-  - With **reduced motion** the floor is drawn once, with the light where it falls, and nothing moves.
-  - In dark mode the brand panel is the deepest water (`color-deep`, `.floor-panel`), with Signature Blue rising from the floor (`.floor-sky`); the sign-in side keeps the page surfaces. A scrim at the bottom keeps the headline legible.
+  - **What lies below.** Every 3.4 s, somewhere on the floor, the sand starts to lift over something hidden beneath it. The floor's own ripples rise for 3 s and drape over its shape, hiding what is behind it, with finer lines about 6 px apart between them, lit in the glint colour only where they stand out from the floor; a light passes slowly over; it holds for 1.8 s, then settles back flat over 3.4 s. Two or three are always rising or settling, in different places (fewer in a phone's slim banner). Five shapes take turns: a knoll, a ridge (a buried pipeline), a pair of mounds, a hull and a pockmark.
+  - Nothing is laid on top of the floor: no labels, boxes or markers. The shapes keep clear of the logo and the words and never overlap. There are 20 places from a fixed seed, then round again, so every visit plays the same.
+  - **Cost.** The ripples are drawn once for each size and colour mode (`canvas.floor-lines`), then only in the places where they lift; the light, the lit lines and the snow are drawn each frame (`canvas.floor-light`), from a small web of light made once. The light is worked out every other frame, to keep it smooth.
+  - **Colours** come from `--floor-*` in `src/styles.css`: the ripple lines and their strength, the glint and its strength, the wash, the snow, and the strength of the light on what rises (in the glint colour). Changing the mode redraws the floor in its new colours.
+  - With **reduced motion** the floor is drawn once, with one shape fully risen and others on their way, and nothing moves.
+  - In dark mode the brand panel is deep ocean blue (`.floor-panel`, `.floor-sky`): `#0B4F79` under the light from the surface, down to `color-deep` at the near floor. The sign-in side is a darker shade of the same blue (`color-trench`). In light mode the panel stays on the pale page colour. A scrim at the bottom keeps the headline legible.
 - **The entry panel** has three views: sign in, the demo seats, and signed in (standing in for the workspace). `login.js` swaps them and moves focus to each view's heading.
 - The entry panel fits the window, as on AIROV and Smart GeoRisk. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter. Side by side (from 1024px wide), the page is never shorter than 720px; in a shorter window the whole page scrolls. Stacked, the page simply scrolls.
 
@@ -115,6 +117,13 @@ Shared component classes (the same set as AIROV and Smart GeoRisk): `btn` (`btn-
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, `pill-info`, `pill-unknown`, `pill-sm`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
 `mode-switch` (`mode-switch-compact`), `logo-for-dark`, `logo-for-light`, `user-chip`, `menu`, `menu-item`.
 Workspace classes, ready for the next pages: `page-eyebrow`, `page-title`, `page-lede`, `state-mark` (`state-done`, `state-attention`, `state-blocked`, `state-todo`), `panel-head`, `tbl`, `callout` (`callout-info`, `callout-warn`, `callout-alert`, `callout-ok`), `chip`, `count`, `kv`, `stat-strip` (`stat`, `stat-value`, `stat-note`), `note`, `person`, `link`, `badge-dot`, `empty`, `drawer`, and tooltips on any element with `data-tip` (`data-tip-left`, `data-tip-up`, `data-tip-right`, `data-tip-center`, `data-tip-start`).
+
+## Browsers and devices
+
+Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+
+- **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
+- Each page's `format-detection` meta tag stops phones turning IDs and coordinates into phone links.
 
 ## Moving to Angular
 

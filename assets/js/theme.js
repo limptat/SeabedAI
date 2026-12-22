@@ -22,7 +22,7 @@
   const KEY = 'seabedai.colorMode';
   const MODES = ['dark', 'light'];
   const DEFAULT = 'dark';
-  const THEME_COLOR = { dark: '#04111A', light: '#EEF4F7' };
+  const THEME_COLOR = { dark: '#030F18', light: '#EEF4F7' };
   const root = document.documentElement;
   const listeners = new Set();
 
