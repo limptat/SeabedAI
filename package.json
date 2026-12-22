@@ -1,0 +1,13 @@
+{
+  "name": "seabedai-prototype",
+  "private": true,
+  "description": "SeabedAI UI prototype — HTML + Tailwind CSS v4",
+  "scripts": {
+    "build": "tailwindcss -i src/styles.css -o assets/css/seabedai.css --minify",
+    "dev": "tailwindcss -i src/styles.css -o assets/css/seabedai.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.0",
+    "tailwindcss": "^4.3.0"
+  }
+}

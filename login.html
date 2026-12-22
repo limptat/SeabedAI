@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SeabedAI Platform</title>
+  <meta name="claude:search" content="Login page of the SeabedAI Platform, ASH's AI interpretation platform for offshore survey data. Sign in with a username and password from your administrator, or explore the demo as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is the sea floor: sand ripples in perspective fading into deep water, with caustic light drifting slowly over them and marine snow sinking through the water. Dark and light mode." />
+  <meta name="theme-color" content="#04111A" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/seabedai.css" />
+  <!-- Page: login.html  →  Angular: pages/login (LoginPageComponent). See README.md. -->
+</head>
+
+<body class="min-h-dvh">
+
+
+  <!-- ▼ app-login-page -->
+  <!-- Side by side (lg), the page is never shorter than 720px (45rem), where the spacing reaches its minimum and both views fit.
+       In a shorter window the whole page scrolls; it still grows with its content if that ever needs more. -->
+  <main class="grid min-h-dvh grid-rows-[auto_1fr] lg:min-h-[max(100dvh,45rem)] lg:grid-cols-[minmax(0,1fr)_minmax(440px,34rem)] lg:grid-rows-[minmax(0,1fr)]">
+
+    <!-- ▼ app-brand-panel: the seabed floor -->
+    <section class="floor-panel relative isolate flex flex-col justify-between overflow-hidden p-6 sm:p-10 lg:p-14" aria-label="SeabedAI">
+
+      <!-- Deep water: light from the surface far above, Signature Blue rising from the floor -->
+      <div class="floor-sky absolute inset-0 -z-20"></div>
+
+      <!-- The seabed floor: the solid ground at the bottom of the sea, seen from just above it. Sand ripples in
+           perspective fade into deep water; caustic light drifts slowly over them and glints on the crests;
+           marine snow sinks through the water. Drawn by login.js; colours from the --floor-* values in src/styles.css. -->
+      <canvas class="floor-lines absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+      <canvas class="floor-light absolute inset-0 -z-10 h-full w-full" aria-hidden="true"></canvas>
+
+      <!-- Keep the headline legible over the near floor -->
+      <div class="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-linear-to-t from-abyss via-abyss/80 to-transparent"></div>
+
+      <!-- ▼ app-logo -->
+      <a href="login.html" class="block w-fit rounded-sm outline-offset-[6px] focus-visible:outline-2 focus-visible:outline-electric">
+        <img src="assets/img/seabedai-logo-reversed.svg" alt="SeabedAI" class="logo-for-dark h-8 w-auto lg:h-10" />
+        <img src="assets/img/seabedai-logo.svg" alt="SeabedAI" class="logo-for-light h-8 w-auto lg:h-10" />
+      </a>
+      <!-- ▲ app-logo -->
+
+      <!-- Stacked (below lg), the headline shows only on very tall windows (from 1280px), so the form fits without scrolling. -->
+      <div class="relative mt-12 hidden max-w-3xl sm:mt-16 [@media(min-height:80rem)]:sm:block lg:block">
+        <p class="text-[clamp(2.2275rem,4.6656vw,4.05rem)] font-semibold leading-[0.97] tracking-[-0.025em] text-ice [font-stretch:125%]">
+          Know what<br />lies below
+        </p>
+        <p class="mt-6 hidden max-w-[36rem] text-lg leading-relaxed text-balance text-ice/70 sm:block sm:text-xl">
+          <span class="block text-ice">Seabed intelligence from every survey line.</span> <span class="block">AI interprets side-scan, sub-bottom and multibeam data. Only what your specialists approve is released.</span>
+        </p>
+      </div>
+    </section>
+    <!-- ▲ app-brand-panel -->
+
+    <!-- Entry panel: fits the window, so the page scrolls only when it really can't fit.
+         The spacing grows with the window height through --fit (0 to 208px), as on AIROV and Smart GeoRisk:
+           lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, the whole page scrolls (min height on <main>).
+           sm–lg, stacked:       0 at 832px tall, full from 1040px.
+           phones:               0 at 840px tall, up to 72px.
+         Three views share the panel: sign in, the demo seats and signed in. login.js swaps them. -->
+    <section class="relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:border-l lg:px-14
+                    [--fit:clamp(0px,100dvh_-_52.5rem,4.5rem)] sm:[--fit:clamp(0px,100dvh_-_52rem,13rem)] lg:[--fit:clamp(0px,100dvh_-_45rem,13rem)]
+                    py-[calc(1.25rem_+_var(--fit)*36/208)] light:border-ice/10">
+      <div class="mode-switch absolute top-4 right-4 sm:top-6 sm:right-6" role="group" aria-label="Colour mode">
+        <button type="button" data-set-mode="light" aria-pressed="false" aria-label="Light mode" data-tip="Light mode">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" data-set-mode="dark" aria-pressed="true" aria-label="Dark mode" data-tip="Dark mode">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+      <div class="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center pt-8 lg:pt-0">
+
+        <!-- ▼ View: sign in. Username and password from the organisation's administrator. -->
+        <div data-view="signin">
+          <h1 tabindex="-1" data-view-heading class="text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">SeabedAI Platform</h1>
+          <p class="mt-2 text-base text-ice/65">Survey interpretation · Specialist-approved release</p>
+
+          <form class="mt-[calc(1.25rem_+_var(--fit)*20/208)] space-y-[calc(1.125rem_+_var(--fit)*10/208)]" data-signin-form novalidate>
+
+            <!-- Wrong username or password -->
+            <div data-form-error role="alert" class="hidden items-start gap-2.5 rounded-lg border border-alert/30 bg-alert/10 px-3.5 py-3 text-sm leading-snug text-alert">
+              <svg class="mt-px size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+              <span>That username and password don’t match. Try again, or ask your administrator to reset your password.</span>
+            </div>
+
+            <!-- Username -->
+            <div>
+              <label for="username" class="block text-sm font-medium text-ice">Username</label>
+              <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required
+                     aria-describedby="username-hint username-error"
+                     class="mt-2.5 block h-12 w-full rounded-lg px-4 border border-ice/[0.14] bg-abyss/70 text-base text-ice
+                            placeholder:text-ice/35 outline-none transition-[border-color,box-shadow]
+                            hover:border-ice/25 focus:border-electric focus:ring-4 focus:ring-electric/15
+                            aria-[invalid=true]:border-alert aria-[invalid=true]:ring-alert/15
+                            light:border-ice/20 light:placeholder:text-ice/55 light:hover:border-ice/35" />
+              <p id="username-hint" class="mt-2 text-sm text-ice/50">The one your administrator gave you.</p>
+              <p id="username-error" class="mt-2 hidden items-center gap-1.5 text-sm text-alert" data-error="username" role="alert">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                <span data-error-text>Enter your username.</span>
+              </p>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <div class="flex items-baseline justify-between gap-3">
+                <label for="password" class="block text-sm font-medium text-ice">Password</label>
+                <button type="button" data-forgot aria-expanded="false" aria-controls="forgot-note"
+                        class="cursor-pointer rounded-sm text-sm font-medium text-electric outline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-electric light:text-sea">
+                  Forgot password?
+                </button>
+              </div>
+              <div class="relative mt-2.5">
+                <input id="password" name="password" type="password" autocomplete="current-password" required
+                       aria-describedby="password-error caps-note"
+                       class="block h-12 w-full rounded-lg pr-13 pl-4 border border-ice/[0.14] bg-abyss/70 text-base text-ice
+                            placeholder:text-ice/35 outline-none transition-[border-color,box-shadow]
+                            hover:border-ice/25 focus:border-electric focus:ring-4 focus:ring-electric/15
+                            aria-[invalid=true]:border-alert aria-[invalid=true]:ring-alert/15
+                            light:border-ice/20 light:placeholder:text-ice/55 light:hover:border-ice/35" />
+                <button type="button" data-reveal aria-pressed="false" aria-label="Show password" data-tip="Show password"
+                        class="btn btn-ghost btn-icon absolute top-1/2 right-1 -translate-y-1/2">
+                  <svg class="size-[18px]" data-icon-show viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="hidden size-[18px]" data-icon-hide viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+                </button>
+              </div>
+              <p id="caps-note" class="mt-2 hidden items-center gap-1.5 text-sm text-warn" data-caps>
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z"/></svg>
+                Caps Lock is on.
+              </p>
+              <p id="password-error" class="mt-2 hidden items-center gap-1.5 text-sm text-alert" data-error="password" role="alert">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                <span data-error-text>Enter your password.</span>
+              </p>
+              <p id="forgot-note" class="mt-2.5 hidden rounded-lg bg-ice/[0.05] px-3.5 py-3 text-sm leading-snug text-ice/70 light:bg-ice/[0.04]" data-forgot-note>
+                Your administrator manages SeabedAI accounts. Ask them to reset your password.
+              </p>
+            </div>
+
+            <button type="submit" data-submit class="btn btn-primary btn-lg w-full" aria-busy="false">
+              <svg class="hidden size-5 animate-spin" data-spinner viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"/>
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <span data-submit-label>Sign in</span>
+            </button>
+          </form>
+
+          <div class="my-[calc(1rem_+_var(--fit)*12/208)] flex items-center gap-3 text-xs font-medium tracking-[0.12em] text-ice/45 uppercase" aria-hidden="true">
+            <span class="h-px flex-1 bg-ice/10"></span>or<span class="h-px flex-1 bg-ice/10"></span>
+          </div>
+
+          <button type="button" data-open-demo class="btn btn-secondary btn-lg w-full">
+            <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></svg>
+            Explore the demo
+          </button>
+          <p class="mt-2.5 text-center text-sm text-ice/50">Sample surveys. No account needed.</p>
+        </div>
+        <!-- ▲ View: sign in -->
+
+        <!-- ▼ View: demo. Pick one of four seats, from SeabedAI's modules (Geophysics, Hydrography, Positioning, DataHub). -->
+        <div data-view="demo" hidden>
+          <button type="button" data-back class="btn btn-ghost btn-sm -ml-3">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back to sign in
+          </button>
+          <h1 tabindex="-1" data-view-heading class="mt-3 text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">Explore the demo</h1>
+          <p class="mt-2 text-base text-ice/65">Pick a seat. The demo runs on sample surveys, so nothing you change is kept.</p>
+
+          <form class="mt-[calc(1.25rem_+_var(--fit)*20/208)] space-y-[calc(1.25rem_+_var(--fit)*12/208)]" data-demo-form novalidate>
+            <!-- ▼ app-role-picker -->
+            <fieldset>
+              <legend class="sr-only">Seat</legend>
+              <div class="grid gap-[calc(0.5rem_+_var(--fit)*4/208)]">
+                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
+                              hover:border-ice/20
+                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
+                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
+                  <input type="radio" name="role" value="geophysicist" class="sr-only" checked />
+                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
+                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-base font-semibold text-ice">Geophysicist</span>
+                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Review side-scan and sub-bottom picks, and approve each one with its evidence.</span>
+                  </span>
+                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
+                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
+                  </span>
+                </label>
+
+                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
+                              hover:border-ice/20
+                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
+                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
+                  <input type="radio" name="role" value="hydrographer" class="sr-only" />
+                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
+                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-base font-semibold text-ice">Hydrographic surveyor</span>
+                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Check bathymetry and seabed mapping, line by line.</span>
+                  </span>
+                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
+                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
+                  </span>
+                </label>
+
+                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
+                              hover:border-ice/20
+                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
+                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
+                  <input type="radio" name="role" value="positioning" class="sr-only" />
+                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
+                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-base font-semibold text-ice">Positioning surveyor</span>
+                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">QC GNSS and INS positioning, and fix asset positions.</span>
+                  </span>
+                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
+                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
+                  </span>
+                </label>
+
+                <label class="group flex cursor-pointer items-center gap-4 rounded-xl border border-ice/10 bg-abyss/40 px-4 py-[calc(0.625rem_+_var(--fit)*6/208)] transition-colors
+                              hover:border-ice/20
+                              has-checked:border-electric/70 has-checked:bg-sea/15 light:has-checked:border-sea light:has-checked:bg-sea/[0.07]
+                              has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-electric">
+                  <input type="radio" name="role" value="data-manager" class="sr-only" />
+                  <span class="grid size-11 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-ice/70 transition-colors group-has-checked:bg-sea group-has-checked:text-white">
+                    <svg class="size-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-base font-semibold text-ice">Data manager</span>
+                    <span class="mt-0.5 block text-sm leading-snug text-pretty text-ice/60">Bring in survey data, and keep its metadata and provenance.</span>
+                  </span>
+                  <span class="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/25 transition-colors group-has-checked:border-electric light:group-has-checked:border-sea" aria-hidden="true">
+                    <span class="size-2.5 scale-0 rounded-full bg-electric transition-transform group-has-checked:scale-100 light:bg-sea"></span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <!-- ▲ app-role-picker -->
+
+            <button type="submit" data-demo-submit class="btn btn-primary btn-lg w-full" aria-busy="false">
+              <svg class="hidden size-5 animate-spin" data-spinner viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5"/>
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+              <span data-demo-label>Enter as Geophysicist</span>
+            </button>
+          </form>
+        </div>
+        <!-- ▲ View: demo -->
+
+        <!-- ▼ View: signed in. The prototype has the login page only: this stands in for the workspace. -->
+        <div data-view="done" hidden>
+          <span class="grid size-12 place-items-center rounded-full bg-ok/10 text-ok" aria-hidden="true">
+            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </span>
+          <h1 tabindex="-1" data-view-heading class="mt-5 text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">You’re signed in</h1>
+          <p class="mt-2 text-base leading-relaxed text-ice/65"><span data-done-who>Signed in.</span> The SeabedAI workspace comes next: this prototype has the login page only.</p>
+          <button type="button" data-sign-out class="btn btn-secondary btn-lg mt-[calc(1.5rem_+_var(--fit)*12/208)] w-full">
+            <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            Sign out
+          </button>
+        </div>
+        <!-- ▲ View: signed in -->
+
+      </div>
+
+      <footer class="mx-auto mt-[calc(1rem_+_var(--fit)*32/208)] flex w-full max-w-[26rem] items-center justify-center gap-2 text-sm text-ice/45">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Secure local network. Every session is logged.</span>
+      </footer>
+    </section>
+  </main>
+  <!-- ▲ app-login-page -->
+
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>
