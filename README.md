@@ -4,7 +4,7 @@ This is a clickable prototype of **SeabedAI**, ASH's seabed survey interpretatio
 
 SeabedAI is the *Interpret* product in the ASH portfolio, between AIROV (*Acquire*) and Smart GeoRisk (*Decide*): **seabed intelligence from every survey line**. It ingests raw survey data (side-scan sonar as XTF or GeoTIFF, boomer and sub-bottom profiles as SEG-Y, multibeam bathymetry, GNSS positioning and ROV video), runs model-assisted interpretation, and releases only what specialists approve. AI proposes, specialists approve: preprocessing, model inference, evidence and confidence on every candidate, expert review in a browser workspace, then a versioned, traceable release to GIS. It has six modules: Geophysics (sub-bottom and side-scan interpretation), Hydrography (bathymetry and seabed mapping), Positioning (GNSS / INS QC and asset positioning), Live (onboard processing, gated release), DataHub (survey data, metadata and provenance) and ROC (remote operations integration, with AIROV).
 
-**So far the prototype has the login page only.** The workspace comes next, once the product documents are confirmed.
+**The prototype has the login page and the dashboard**, which is the whole workspace: one screen, with no navigation.
 
 ## Open it
 
@@ -14,22 +14,33 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 
 | Page | What it covers |
 | --- | --- |
-| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is **the seabed floor**: rippled sand at the bottom of the sea, fading into deep water, with light from the surface drifting slowly across it and the sand now and then lifting over something hidden beneath it. With no workspace yet, signing in shows a *You're signed in* view with **Sign out**. |
+| `login.html` | **Sign in** with a username and password from your administrator, or **Explore the demo** as a Geophysicist, Hydrographic surveyor, Positioning surveyor or Data manager. The brand panel is **the seabed floor**: rippled sand at the bottom of the sea, fading into deep water, with light from the surface drifting slowly across it and the sand now and then lifting over something hidden beneath it. Both open the dashboard. |
+| `home.html` | **The dashboard**: nine cards on one board. **Vessel position**, **Side-scan mosaic** (XTF, with AI's contacts), **Sub-bottom profiler** (Coda, as a profile or on the map), **Magnetometer** (Maggy), **Positioning quality**, **Processing progress**, **Processes**, **AI QC log** and **Layers** (hidden at first). The bar above has the project, its status, which layers the maps show, the *Cards* menu and the layout lock. |
 
 **Things to try**
 - Switch between light and dark with the sun and moon buttons. The login page always opens in dark, also when you come from the ASH website in light mode. A switch made there holds in that tab. The seabed floor recolours where it is.
 - Watch the brand panel. Light from the surface drifts slowly over the sand ripples, and where it crosses a crest the crest glints; a few flakes of marine snow sink through the water. Now and then the sand lifts over something hidden beneath it: the ripples rise and drape over its shape, finer lines appear on it, softly lit, and it settles back flat while another rises somewhere else. It is the headline, *Know what lies below*, as a picture. Nothing hurries: like the AIROV and Smart GeoRisk panels, it sits quietly behind the headline.
 - Sign in with any username and the password `wrong` to see the error, then use **Forgot password?**.
-- Choose **Explore the demo**, pick a seat and enter. **Sign out** brings you back.
+- Choose **Explore the demo**, pick a seat and enter: the sample project is open and a process is running. **Sign in** instead opens the dashboard as on a first visit, with no project; **Open the sample project** fills it.
+- Pick **Empty State** in the project list to see every card in its empty state, with the status *Idle*. It is a project with no survey files (`blank` in `home.js`).
+- On the dashboard, create a project and run its four processes. Each writes to the AI QC log on the way, and its layer lands on its card when it is done.
+- Drag a card by its header onto another: they swap. Drag its corner: the cards beside it give way. Hide one (point at its header) and its neighbours take the room. **Cards** brings it back, fits the board to the screen or resets it. The lock keeps everything where it is.
+- Point at the sub-bottom profile, or at any map: the same spot is marked on the others.
+- Slide **Contacts from** on the mosaic to keep only what AI is surer of. Zoom in, or click a contact, and the dots become boxes with their type and confidence.
+- **Map**, on an entry in the log, takes you to the place.
 - Make the window narrow: the brand panel becomes a slim banner over the form, and the floor keeps drifting in it.
 
 **Prototype-only behaviour** (remove or replace for production)
 - Any username and password sign in, except the password `wrong`.
-- The session (`sessionStorage`, `seabedai.session`) holds the username, or the demo seat. Returning in the same tab shows *You're signed in* again.
+- The session (`sessionStorage`, `seabedai.session`; `window.name` where storage is blocked) holds the username, or the demo seat. The login page goes straight to the dashboard while it lasts, and the dashboard goes to the login page without it.
+- Everything on the dashboard is made up, from fixed seeds (`data.js`): positions, sonar, contacts, traces and logs. New projects get sample files too, and are gone after a reload. Only the layout of the cards is kept, on the device (`localStorage`, `seabedai.dashboard`); a demo seat keeps it for the tab.
+- Processes take seconds, one at a time; the vessel sails at five times its speed, so the movement shows.
 
 **Assumptions to confirm**
 - The product description comes from the **ASH Product Portfolio** deck (December 2026: brand architecture, *How it fits together*, and the two SeabedAI slides). The deck names no users for SeabedAI, so the four demo seats are one for each working module: Geophysicist (Geophysics), Hydrographic surveyor (Hydrography), Positioning surveyor (Positioning) and Data manager (DataHub). Confirm them against SeabedAI's BRD, PRD and role guides when those are ready.
 - The headline, *Know what lies below*, comes from the deck's *Who we are* slide (“see what lies on and below the seabed”); the lede is the SeabedAI slide's own line, *Seabed intelligence from every survey line*.
+- The dashboard follows the *Seabed* page on AIROV staging (screen recording of 23 December 2026): the same nine cards, the same flow (project, process, layer) and the same first layer (*Subsea survey*, 7 lines, 2.58 m/px, 15.4% coverage, 1,202 contacts). Changed on the way: no navigation, one bar in place of two, cards that swap instead of pushing each other down, facts under the maps instead of over them, and AI confidence in one blue scale, because yellow to red reads as a warning.
+- What the staging page doesn't show yet is an assumption: how the profile, the magnetometer, the log and the running processes look with data in them, and creating a project.
 - SeabedAI is an ASH product and shares its component classes and token roles with AIROV and Smart GeoRisk.
 
 ## Folder structure
@@ -38,6 +49,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 platform/
 ├─ index.html            → redirects to login.html
 ├─ login.html
+├─ home.html             the dashboard
 ├─ src/styles.css        ← the single source of styles (design tokens + shared components)
 ├─ assets/
 │  ├─ css/seabedai.css   ← compiled from src/styles.css (don't edit by hand)
@@ -46,8 +58,13 @@ platform/
 │  │                     seabedai-symbol-reversed.svg (dark), favicon.svg
 │  └─ js/
 │     ├─ theme.js        colour mode (light / dark): loaded in <head>, remembers the choice and takes it along
-│     ├─ app.js          session, the four demo seats, tooltips, toasts, copy
-│     └─ login.js        the seabed floor, sign in, the demo seats
+│     ├─ app.js          session, the four demo seats, icons, menus, tooltips, toasts, copy
+│     ├─ login.js        the seabed floor, sign in, the demo seats
+│     ├─ geo.js          coastlines and borders for the maps
+│     ├─ map.js          the map: pan, zoom, depths, names, and the pointer the maps share
+│     ├─ data.js         the sample survey, the four processes and what they log
+│     ├─ board.js        the board: swap, resize, hide, fit, lock
+│     └─ home.js         the dashboard's cards and the flow between them
 └─ package.json          Tailwind build scripts
 ```
 
@@ -68,10 +85,11 @@ SeabedAI uses the same token roles and component classes as AIROV and Smart GeoR
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `signature` | `#00338F` | `#00338F` | ASH Signature Blue: large brand moments; the ripple lines on the login's seabed floor by day |
-| `sea` | `#026BE3` | `#026BE3` | *AI* in the wordmark; primary buttons |
+| `sea` | `#026BE3` | `#026BE3` | *AI* in the wordmark; primary buttons; the active side of a `segmented` control |
 | `electric` | `#00CCFF` | `#0079A8` | *Seabed* in the wordmark; focus, selection, signal; the light glinting on the login's seabed floor |
 | `aqua` | `#45D6C5` | `#00857A` | Aqua Teal, an ASH brand colour. Not for status (use `ok`) |
 | `ice` | `#E8F2F6` | `#0A1A25` | Text; hairlines and tints at low opacity (`border-ice/10`, `bg-ice/[0.06]`) |
+| `foam` | `#B4C8D4` | `#33495A` | Second ink: names, controls and running text, a step under `ice` |
 | `abyss` | `#030F18` | `#EEF4F7` | Page background |
 | `trench` | `#071A27` | `#FFFFFF` | Panels |
 | `hull` | `#0F2838` | `#FFFFFF` | Raised controls, menus |
@@ -86,7 +104,7 @@ SeabedAI uses the same token roles and component classes as AIROV and Smart GeoR
 
 The token names describe a role, so in light mode `ice` is the dark text colour and `abyss` is the light page.
 
-**System colours are not brand colours**, as on Smart GeoRisk. A status is shown only in the system colours (`ok`, `warn`, `alert`, `info`, plus neutral grey and the hatched *unknown*); the brand colours are for identity, primary actions, selection, focus, links and AI. SeabedAI has no domain scale yet (Smart GeoRisk has its risk scale); one, such as target classes or a depth ramp, comes with the workspace.
+**System colours are not brand colours**, as on Smart GeoRisk. A status is shown only in the system colours (`ok`, `warn`, `alert`, `info`, plus neutral grey and the hatched *unknown*); the brand colours are for identity, primary actions, selection, focus, links and AI. The dashboard adds one scale of its own, **AI confidence** (`--map-conf-lo`, `-mid`, `-hi`): one blue, faint to bright by night and light to deep by day, always with the number beside it.
 
 ## Light and dark mode
 
@@ -111,8 +129,23 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
   - **Colours** come from `--floor-*` in `src/styles.css`: the ripple lines and their strength, the glint and its strength, the wash, the snow, and the strength of the light on what rises (in the glint colour). Changing the mode redraws the floor in its new colours.
   - With **reduced motion** the floor is drawn once, with one shape fully risen and others on their way, and nothing moves.
   - In dark mode the brand panel is deep ocean blue (`.floor-panel`, `.floor-sky`): `#0B4F79` under the light from the surface, down to `color-deep` at the near floor. The sign-in side is a darker shade of the same blue (`color-trench`). In light mode the panel stays on the pale page colour. A scrim at the bottom keeps the headline legible.
-- **The entry panel** has three views: sign in, the demo seats, and signed in (standing in for the workspace). `login.js` swaps them and moves focus to each view's heading.
+- **The entry panel** has two views: sign in and the demo seats. `login.js` swaps them and moves focus to each view's heading.
 - The entry panel fits the window, as on AIROV and Smart GeoRisk. One CSS variable, `--fit`, shrinks the spacing smoothly as the window gets shorter. Side by side (from 1024px wide), the page is never shorter than 720px; in a shorter window the whole page scrolls. Stacked, the page simply scrolls.
+
+## Dashboard
+
+- **One bar, one board.** The project is the title. There is no navigation, because there is nowhere else to go. Its name opens the list of projects. Point at the selected one and its tick turns into **×** (*Close project*): every card goes back to its empty state. Nothing is deleted, and its processes keep running.
+- **Every card is built the same way**: its header, what it shows, and a strip with the facts about it. Nothing covers the data that can sit beside it. Expand and Hide appear when a card is pointed at (always, on touch screens).
+- **The board has no gaps** (`board.js`): 24 columns by 12 rows that fill the window. Cards swap when dropped on each other, share the edge between them when resized, and close up when one is hidden. With the keyboard, Tab to a card's **Move** button: the arrows swap it, Shift and the arrows resize it. From 680 to 1130 px of board the cards sit two and three abreast and the board scrolls; on a phone they are one column. Cards are moved on wide boards only.
+- **Hierarchy.** The top row is what is happening on the seabed, with the mosaic the widest; the row under it is how the survey is going; the log runs down the side.
+- **Three inks, three weights.** `ice`, semibold: the project, card titles, figures, and what needs you (alerts, the running process). `foam`, medium: names, controls, results. `mist`, regular: labels, units, times and tags. Not shades of one grey made with opacity.
+- **Colour is kept for meaning.** Blue is the brand (the card icons), selected or clickable, indigo is running, amber is *check this*, green is a small *done*. Finished work steps back so that the one still running leads.
+- **Empty cards** say what will be there and give the one thing to do about it, over a faint sketch of what is coming. Before there is a project, **New project** is the only primary button, and its card (`is-lead`) is the only one with a coloured icon and a large title.
+- **The maps** (`map.js`) are charts drawn on a canvas from `geo.js`, so they work offline: shoal water is tinted, land is flat and quiet, and only the survey is bright. Land is Natural Earth (public domain); the shore of Sandakan Harbour is traced by hand and the depths are illustrative. Not for navigation. Colours come from `--map-*` in `src/styles.css`.
+- **AI's part is marked.** Contacts under 75% are dashed and say *Possible*; horizons carry their confidence; what AI found has the spark in the log, and what it doubts has the amber triangle.
+- With **reduced motion** the maps jump instead of flying, layers appear at once, and cards move without gliding.
+
+Dashboard classes: `app-bar`, `project-chip`, `segmented`, `tick`, `board`, `card` (`card-head`, `card-body`, `card-foot`, `card-empty`), `map-tools`, `scale-bar`, `readings`, `conf-range`, `gauge`, `tiles`, `bars`, `proc`, `entry`, `layer`.
 
 Shared component classes (the same set as AIROV and Smart GeoRisk): `btn` (`btn-primary`, `btn-secondary`, `btn-ghost`, `btn-danger`, `btn-sm`, `btn-lg`, `btn-icon`),
 `panel`, `field`, `field-label`, `value-box`, `pill` (`pill-live`, `pill-idle`, `pill-warn`, `pill-alert`, `pill-info`, `pill-unknown`, `pill-sm`), `live-dot`, `nav-link`, `tab`, `toggle`, `switch`, `group-label`, `progress`, `range`, `dialog`,
@@ -137,6 +170,9 @@ Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet),
 | `login.html` + `login.js` | `LoginPage` with two Reactive Forms (sign in, demo seat) and a view signal; `AuthService` |
 | `login.html` → brand panel | `<app-brand-panel>` with `<app-seabed-floor>` (two canvases and the floor code from `login.js` in a directive, started in `afterNextRender`) |
 | `login.html` → demo seats | `<app-role-picker [(role)]>` |
+| `home.html` + `home.js` | `DashboardPage` with a store of signals; one component for each card (`<app-mosaic-card>` …), and `ProjectService`, `ProcessService`, `TelemetryService`, `LayoutService` |
+| `board.js` | `<app-board>` with cdkDrag; its layout rules are plain functions |
+| `map.js`, `geo.js` | `<app-chart>` on MapLibre with a vector tile source |
 | `app.js` → `session`, `ROLES` | `SessionService` (auth guard + current user), the `Role` type and its labels |
 | `app.js` → tooltips, `toast`, `copy` | MatTooltip / CDK overlay, `ToastService`, CDK `Clipboard` |
 | `theme.js` | `ThemeService` (a mode signal; an effect sets `data-color-mode` and saves the choice) + `<app-mode-switch>`; keep the first-paint part as a short script in `index.html` |

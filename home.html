@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-own-mode>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Dashboard · SeabedAI</title>
+  <meta name="claude:search" content="Dashboard of SeabedAI, ASH's AI interpretation platform for offshore survey data. One screen of movable cards: vessel position, side-scan mosaic with AI contacts, sub-bottom profile, magnetometer, positioning quality, processing progress, processes, AI QC log and layers. Choose or create a project, run a process, and its layers fill the cards. Dark and light mode." />
+  <meta name="theme-color" content="#030F18" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <script src="assets/js/theme.js"></script>
+  <link rel="stylesheet" href="assets/css/seabedai.css" />
+  <!-- Page: home.html (the dashboard)  →  Angular: pages/dashboard (DashboardPage). See README.md. -->
+</head>
+
+<body class="flex h-dvh flex-col overflow-hidden">
+
+  <!-- ▼ app-header: one bar. The logo, the project you are in, and the board's own tools. SeabedAI has no other pages, so there is no navigation. -->
+  <header class="app-bar">
+    <h1 class="sr-only">SeabedAI dashboard</h1>
+
+    <a href="home.html" class="tap order-1 shrink-0 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric" aria-label="SeabedAI dashboard">
+      <img src="assets/img/seabedai-logo-reversed.svg" alt="" class="logo-for-dark h-7 w-auto" />
+      <img src="assets/img/seabedai-logo.svg" alt="" class="logo-for-light h-7 w-auto" />
+    </a>
+    <span class="order-1 hidden h-6 w-px bg-ice/10 lg:block" aria-hidden="true"></span>
+
+    <div class="order-3 flex w-full min-w-0 items-center gap-2 sm:gap-3 lg:order-2 lg:w-auto lg:flex-1">
+      <!-- ▼ app-project-switcher -->
+      <div class="relative min-w-0" data-menu data-project-menu>
+        <button type="button" class="project-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
+          <span class="text-electric max-sm:hidden light:text-sea" data-project-icon></span>
+          <span class="sr-only">Project:</span><span class="truncate" data-project-name>Select a project</span>
+          <svg class="chevron size-4 shrink-0 text-ice/50 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu absolute top-full left-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)]" role="menu" aria-label="Project" tabindex="-1" data-menu-panel hidden></div>
+      </div>
+      <!-- ▲ app-project-switcher -->
+      <span class="pill pill-idle shrink-0 max-sm:hidden" role="status" data-status>Idle</span>
+
+      <div class="ml-auto flex shrink-0 items-center gap-1.5">
+        <!-- ▼ app-layer-scope: which layers the maps show -->
+        <div class="segmented mr-1" role="group" aria-label="Layers on the maps">
+          <button type="button" data-scope="project" aria-pressed="false">Project</button>
+          <button type="button" data-scope="all" aria-pressed="true">All layers</button>
+        </div>
+        <!-- ▲ app-layer-scope -->
+
+        <!-- ▼ app-cards-menu: which cards are on the board -->
+        <div class="relative" data-menu data-cards-menu>
+          <button type="button" class="btn btn-ghost btn-sm max-sm:btn-icon aria-expanded:bg-ice/[0.08] aria-expanded:text-ice" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Cards">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            <span class="max-sm:hidden">Cards</span>
+          </button>
+          <div class="menu absolute top-full right-0 z-50 mt-2 w-64" role="menu" aria-label="Cards on the board" tabindex="-1" data-menu-panel hidden></div>
+        </div>
+        <!-- ▲ app-cards-menu -->
+
+        <button type="button" class="btn btn-ghost btn-sm btn-icon hidden xl:inline-flex" data-lock aria-pressed="false"></button>
+      </div>
+    </div>
+
+    <div class="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-3 lg:ml-0">
+      <span class="mr-1 hidden h-6 w-px bg-ice/10 lg:block" aria-hidden="true"></span>
+      <div class="mode-switch mode-switch-compact" role="group" aria-label="Colour mode">
+        <button type="button" data-set-mode="light" aria-pressed="false" aria-label="Light mode" data-tip="Light mode">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" data-set-mode="dark" aria-pressed="true" aria-label="Dark mode" data-tip="Dark mode">
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+      </div>
+      <!-- ▼ app-user-menu, filled by home.js -->
+      <div class="relative" data-menu data-user-menu></div>
+      <!-- ▲ app-user-menu -->
+    </div>
+  </header>
+  <!-- ▲ app-header -->
+
+  <!-- ▼ app-board: the cards, placed by board.js and filled by home.js -->
+  <main class="board-scroll scroll-thin" data-board-scroll>
+    <div class="board" data-board></div>
+  </main>
+  <!-- ▲ app-board -->
+
+  <!-- ▼ app-new-project -->
+  <dialog class="dialog" data-new-project aria-labelledby="new-project-title">
+    <form method="dialog" class="p-6" novalidate>
+      <h2 id="new-project-title" class="text-lg font-semibold">New project</h2>
+      <p class="mt-1 text-sm leading-relaxed text-ice/60">Name it, then choose what to process first.</p>
+      <label for="project-name" class="field-label mt-5">Project name</label>
+      <input id="project-name" name="name" type="text" class="field mt-2" maxlength="48" autocomplete="off" placeholder="Harbour crossing" aria-describedby="project-name-error" />
+      <p id="project-name-error" class="mt-2 hidden text-sm text-alert" role="alert">Enter a name for the project.</p>
+      <p class="note mt-4"><span class="note-label">Note:</span> this prototype fills new projects with sample survey files.</p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+        <button type="submit" class="btn btn-primary">Create project</button>
+      </div>
+    </form>
+  </dialog>
+  <!-- ▲ app-new-project -->
+
+  <noscript><p class="p-6">The dashboard needs JavaScript.</p></noscript>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/geo.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/board.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

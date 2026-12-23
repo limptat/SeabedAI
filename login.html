@@ -62,7 +62,7 @@
            lg, side by side:     0 at 720px tall, full design from 928px. Shorter than 720px, the whole page scrolls (min height on <main>).
            sm–lg, stacked:       0 at 832px tall, full from 1040px.
            phones:               0 at 840px tall, up to 72px.
-         Three views share the panel: sign in, the demo seats and signed in. login.js swaps them. -->
+         Two views share the panel: sign in and the demo seats. login.js swaps them. Both lead to the dashboard, home.html. -->
     <section class="relative flex flex-col border-ice/[0.07] bg-trench px-6 sm:px-10 lg:border-l lg:px-14
                     [--fit:clamp(0px,100dvh_-_52.5rem,4.5rem)] sm:[--fit:clamp(0px,100dvh_-_52rem,13rem)] lg:[--fit:clamp(0px,100dvh_-_45rem,13rem)]
                     py-[calc(1.25rem_+_var(--fit)*36/208)] light:border-ice/10">
@@ -258,20 +258,6 @@
           </form>
         </div>
         <!-- ▲ View: demo -->
-
-        <!-- ▼ View: signed in. The prototype has the login page only: this stands in for the workspace. -->
-        <div data-view="done" hidden>
-          <span class="grid size-12 place-items-center rounded-full bg-ok/10 text-ok" aria-hidden="true">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-          </span>
-          <h1 tabindex="-1" data-view-heading class="mt-5 text-[1.8rem] font-semibold leading-tight tracking-[-0.01em] outline-none [font-stretch:112%]">You’re signed in</h1>
-          <p class="mt-2 text-base leading-relaxed text-ice/65"><span data-done-who>Signed in.</span> The SeabedAI workspace comes next: this prototype has the login page only.</p>
-          <button type="button" data-sign-out class="btn btn-secondary btn-lg mt-[calc(1.5rem_+_var(--fit)*12/208)] w-full">
-            <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-            Sign out
-          </button>
-        </div>
-        <!-- ▲ View: signed in -->
 
       </div>
 

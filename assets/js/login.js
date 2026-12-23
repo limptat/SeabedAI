@@ -1,13 +1,13 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Login page (prototype)
    Angular: LoginPageComponent with two Reactive Forms and a view signal
-     view = signal<'signin' | 'demo' | 'done'>('signin');
+     view = signal<'signin' | 'demo'>('signin');
      signin = fb.group({ username: ['', Validators.required], password: ['', Validators.required] });
      demo = fb.group({ role: ['geophysicist' as Role] });
        // type Role = 'geophysicist' | 'hydrographer' | 'positioning' | 'data-manager'
    Sign in → AuthService.signIn(username, password) → router.navigate(['/home'])
    Demo    → AuthService.signInDemo(role)           → router.navigate(['/home'])
-   The prototype has no workspace yet: signing in shows the "signed in" view instead.
+   Both open the dashboard, home.html. Still signed in in this tab? Then it opens straight away.
 
    The seabed floor (below) is drawn here on two canvases; its colours come from the --floor-* values in
    src/styles.css. Angular: <app-seabed-floor>, this code in a directive started in afterNextRender.
@@ -418,7 +418,8 @@
   })();
 
   /* ── Views ──────────────────────────────────────────────────────────────── */
-  const { ROLE_LABEL, session } = window.SeabedAI;
+  const { ROLE_LABEL, session, notice, toast, colorMode } = window.SeabedAI;
+  const enter = (how = 'assign') => location[how](colorMode.carry('home.html', true));   // the dashboard, in the same colour mode
   const views = Object.fromEntries([...document.querySelectorAll('[data-view]')].map((el) => [el.dataset.view, el]));
 
   function show(name, { focus = true } = {}) {
@@ -509,15 +510,15 @@
     const user = fields.username.value.trim();
     setBusy(submitBtn, true, 'Signing in…');
     setTimeout(() => {
-      setBusy(submitBtn, false, 'Sign in');
       if (fields.password.value.trim().toLowerCase() === 'wrong') {
+        setBusy(submitBtn, false, 'Sign in');
         showFormError(true);
         fields.password.value = '';
         fields.password.focus();
         return;
       }
       session.set({ user, demo: false });
-      done();
+      enter();
     }, 900);
   });
 
@@ -535,34 +536,17 @@
     e.preventDefault();
     setBusy(demoBtn, true, 'Entering…');
     setTimeout(() => {
-      setBusy(demoBtn, false, demoLabel());
       session.set({ role: role(), demo: true });
-      done();
+      enter();
     }, 700);
   });
 
-  /* ── Signed in: the workspace isn't built yet, so say so ─────────────── */
-  const who = document.querySelector('[data-done-who]');
-  const doneHeading = views.done.querySelector('[data-view-heading]');
-  function done({ focus = true } = {}) {
-    const s = session.get();
-    doneHeading.textContent = s?.demo ? 'You’re in the demo' : 'You’re signed in';
-    who.textContent = s?.demo ? `Seat: ${ROLE_LABEL[s.role]}.` : `Account: ${s?.user || 'your account'}.`;
-    show('done', { focus });
-  }
-  document.querySelector('[data-sign-out]').addEventListener('click', () => {
-    const wasDemo = session.get()?.demo;
-    session.clear();
-    fields.password.value = '';
-    show('signin', { focus: false });
-    fields.username.focus();
-    window.SeabedAI.toast(wasDemo ? 'You left the demo.' : 'You’re signed out.', { tone: 'success' });
+  /* ── Coming and going ────────────────────────────────────────────────── */
+  if (session.get()) enter('replace');                          // still signed in in this tab
+  const bye = notice.take(); if (bye) toast(bye, { tone: 'success' });   // just signed out on the dashboard
+  // Back from the dashboard with the browser's Back button: the buttons are ready again
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return; if (session.get()) { enter('replace'); return; }
+    setBusy(submitBtn, false, 'Sign in'); setBusy(demoBtn, false, demoLabel()); fields.password.value = '';
   });
-
-  // Returning in the same tab: still signed in (the username stays filled in for next time)
-  const previous = session.get();
-  if (previous) {
-    if (!previous.demo && previous.user) fields.username.value = previous.user;
-    done({ focus: false });
-  }
 })();
