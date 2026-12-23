@@ -219,7 +219,7 @@
        over, and it all settles back flat while another rises somewhere else. Five shapes take turns: a knoll, a ridge
        (a buried pipeline), a pair of mounds, a hull and a pockmark. Nothing is laid on top of the floor: no labels, no
        boxes, no markers. The places come from a fixed seed and repeat, clear of the logo and the words. */
-    const EVERY = 3.4, RISE = 3, HOLD = 1.8, SINK = 3.4, LIFE = RISE + HOLD + SINK;   // seconds
+    const EVERY = 3.4, RISE = 3, HOLD = 1.8, SINK = 3.4, LIFE = RISE + HOLD + SINK;   // seconds at SPEED 1 (see Run)
     const PLACES = 20;                                       // then round again
     const ease = (v) => { const t = clamp(v); return t * t * t * (t * (6 * t - 15) + 10); };
     const bell = (v, w) => Math.exp(-((v / w) ** 2));
@@ -384,7 +384,9 @@
     }
 
     /* Run */
+    const SPEED = 1.3;                                       // the whole floor: light, shapes and snow. 1 is the original pace
     let raf = 0, t0 = performance.now();
+    const clock = (now) => ((now - t0) / 1000) * SPEED;
     function build() {
       readColours();
       layout();
@@ -394,10 +396,10 @@
       litA.width = litB.width = litC.width = lines.width; litA.height = litB.height = litC.height = lines.height; lightAge = 0;
       formCv.width = lines.width; formCv.height = lines.height;
       makeCaustic(); makeSnow(); measureAvoid();
-      draw(still ? stillTime() : (performance.now() - t0) / 1000);
+      draw(still ? stillTime() : clock(performance.now()));
     }
     function draw(t) { const now = active(t); moveFloor(now); drawLight(t); drawForms(now); drawSnow(t); }
-    function frame(now) { draw((now - t0) / 1000); raf = requestAnimationFrame(frame); }
+    function frame(now) { draw(clock(now)); raf = requestAnimationFrame(frame); }
 
     build();
     if (!still) raf = requestAnimationFrame(frame);
