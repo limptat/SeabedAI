@@ -12,6 +12,10 @@
    Prototype only: any username and password sign in, except the password "wrong", which shows the error.
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
+  const { session, notice, toast, colorMode } = window.SeabedAI;
+  const enter = (how = 'assign') => location[how](colorMode.carry('home.html', true));   // the dashboard, in the same colour mode
+  if (session.get()) { enter('replace'); return; }              // still signed in in this tab: straight on, before anything is drawn
+
   /* ── The seabed floor ──────────────────────────────────────────────────────
      The solid ground at the bottom of the sea, seen from just above it. Sand ripples run across the floor in
      fine lines, in perspective, following the gentle rise and fall of the ground, and fade into deep water
@@ -414,16 +418,13 @@
     }).observe(panel);
   })();
 
-  /* ── The way in ─────────────────────────────────────────────────────────── */
-  const { session, notice, toast, colorMode } = window.SeabedAI;
-  const enter = (how = 'assign') => location[how](colorMode.carry('home.html', true));   // the dashboard, in the same colour mode
-
   /* ── Sign in ─────────────────────────────────────────────────────────── */
   const form = document.querySelector('[data-signin-form]');
   const fields = { username: form.elements.username, password: form.elements.password };
   const formError = form.querySelector('[data-form-error]');
   const submitBtn = form.querySelector('[data-submit]');
   const caps = form.querySelector('[data-caps]');
+  const demoBtn = document.querySelector('[data-open-demo]');
   let touched = false;
 
   const MESSAGES = { username: 'Enter your username.', password: 'Enter your password.' };
@@ -442,7 +443,7 @@
   }
   // A busy button keeps its colour (aria-busy) and shows a spinner
   function setBusy(button, busy, label) {
-    button.disabled = busy;
+    button.disabled = demoBtn.disabled = busy;                 // one way in at a time
     button.setAttribute('aria-busy', String(busy));
     button.querySelector('[data-spinner]').classList.toggle('hidden', !busy);
     if (label) button.querySelector('[data-submit-label]').textContent = label;
@@ -514,10 +515,9 @@
 
   /* ── Demo ────────────────────────────────────────────────────────────── */
   // Straight in, with no role to pick, as on ARAH
-  document.querySelector('[data-open-demo]').addEventListener('click', () => { session.set({ demo: true }); enter(); });
+  demoBtn.addEventListener('click', () => { session.set({ demo: true }); enter(); });
 
   /* ── Coming and going ────────────────────────────────────────────────── */
-  if (session.get()) enter('replace');                          // still signed in in this tab
   const bye = notice.take(); if (bye) toast(bye, { tone: 'success' });   // just signed out on the dashboard
   // Back from the dashboard with the browser's Back button: the buttons are ready again
   window.addEventListener('pageshow', (e) => {

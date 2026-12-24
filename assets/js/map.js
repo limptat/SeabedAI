@@ -8,7 +8,9 @@
      .draw()                                   ask for a redraw (one per frame)
 
    Chart units are km east and south of the anchor in Sandakan Harbour, on a Mercator grid that is true to scale there.
-   Drag pans, the wheel or a pinch zooms, and with the keyboard the arrows pan and + − zoom.
+   Drag pans, the wheel or a pinch zooms, and with the keyboard the arrows pan and + − zoom. Where the board scrolls
+   (phones, tablets, short windows) one finger up or down scrolls the page, as anywhere else; sideways, or with two
+   fingers, it moves the map. An expanded map takes every touch.
 
    SeabedAI.link shares the pointer's position between the charts and the sub-bottom profile, so pointing at a spot on
    one shows the same spot on the others.
@@ -28,7 +30,7 @@
 
   /* ── Colours: the --map-* values in src/styles.css, read again when the colour mode changes ── */
   let INK = null;
-  const NAMES = ['sea', 'shoal', 'land', 'coast', 'contour', 'border', 'label', 'label-sea', 'halo', 'signal', 'signal-soft', 'text', 'ground', 'conf-lo', 'conf-mid', 'conf-hi', 'line'];
+  const NAMES = ['sea', 'shoal', 'land', 'coast', 'contour', 'border', 'label', 'label-sea', 'halo', 'signal', 'text', 'ground', 'conf-lo', 'conf-mid', 'conf-hi', 'line'];
   const ink = () => {
     if (!INK) { const cs = getComputedStyle(document.documentElement); INK = Object.fromEntries(NAMES.map((n) => [n, cs.getPropertyValue(`--map-${n}`).trim()])); }
     return INK;
@@ -167,18 +169,19 @@
     fit(bounds, { animate = true } = {}) { this.fitted = bounds; this.touched = false; if (this.w) this.goTo(this.viewFor(bounds), { animate, keep: true }); }
     goTo(to, { animate = true, keep = false, ms = 900 } = {}) {
       if (!keep) { this.touched = true; }
-      cancelAnimationFrame(this.flight); const from = { ...this.view }, end = { ...from, ...to };
-      if (!animate || !this.w || reduced()) { this.view = end; this.draw(); this.moved?.(); return; }
-      const t0 = performance.now(), ratio = Math.log(end.s / from.s);
+      this.land(); const from = { ...this.view }, end = { ...from, ...to };
+      if (!animate || !this.w || reduced()) { this.view = end; this.draw(); return; }
+      const t0 = performance.now(), ratio = Math.log(end.s / from.s); this.flying = true;
       const step = (now) => {
         const t = clamp((now - t0) / ms, 0, 1), e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
         // Zoom evenly, and move so that the target stays on a straight path on screen
         const s = from.s * Math.exp(ratio * e), k = Math.abs(ratio) < 1e-3 ? e : (1 / from.s - 1 / s) / (1 / from.s - 1 / end.s);
         this.view = t === 1 ? end : { x: from.x + (end.x - from.x) * k, y: from.y + (end.y - from.y) * k, s };
-        this.render(); this.moved?.(); if (t < 1) this.flight = requestAnimationFrame(step);
+        this.render(); if (t < 1) this.flight = requestAnimationFrame(step); else this.flying = false;
       };
       this.flight = requestAnimationFrame(step);
     }
+    land() { cancelAnimationFrame(this.flight); this.flying = false; }   // stop where it is
     zoomBy(f, px = this.w / 2, py = this.h / 2, animate = true) {
       const s = clamp(this.view.s * f, MIN_S, MAX_S), [x, y] = this.km(px, py);
       this.goTo({ s, x: x - (px - this.w / 2) / s, y: y - (py - this.h / 2) / s }, { animate, ms: 260 });
@@ -186,18 +189,23 @@
     draw() { if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.render(); }); }
 
     bind() {
-      const c = this.canvas, down = new Map(); let pinch = 0, moved = 0;
+      const c = this.canvas, down = new Map(); let pinch = 0, mid = null, moved = 0, start = null, way = 'map';
+      const pageScrolls = () => !!c.closest('.board.is-long .card:not(.is-open)');   // the board scrolls under this map
       const pos = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-      c.addEventListener('pointerdown', (e) => { if (!this.live || e.button) return; c.setPointerCapture(e.pointerId); down.set(e.pointerId, pos(e)); moved = 0; pinch = 0; cancelAnimationFrame(this.flight); });
+      c.addEventListener('pointerdown', (e) => { if (!this.live || e.button) return; c.setPointerCapture(e.pointerId); down.set(e.pointerId, start = pos(e)); moved = 0; pinch = 0; way = e.pointerType === 'touch' && pageScrolls() ? '' : 'map'; this.land(); });
+      // Two fingers are for the map: the page must not scroll or zoom with them
+      for (const type of ['touchstart', 'touchmove']) c.addEventListener(type, (e) => { if (this.live && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
       c.addEventListener('pointermove', (e) => {
         if (!this.live) return; const p = pos(e);
         if (down.has(e.pointerId)) {
           const q = down.get(e.pointerId); down.set(e.pointerId, p);
           if (down.size === 2) {
-            const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) this.zoomBy(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, false); pinch = d; moved = 9;
+            const [a, b] = [...down.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+            if (pinch) { this.view.x -= (m[0] - mid[0]) / this.view.s; this.view.y -= (m[1] - mid[1]) / this.view.s; this.zoomBy(d / pinch, ...m, false); } pinch = d; mid = m; moved = 9; way = 'map';
           } else {
             moved += Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
-            if (moved > 3) { c.classList.add('is-panning'); this.touched = true; this.view.x -= (p[0] - q[0]) / this.view.s; this.view.y -= (p[1] - q[1]) / this.view.s; this.draw(); this.panned?.(); }
+            if (!way && moved > 3) way = Math.abs(p[0] - start[0]) > Math.abs(p[1] - start[1]) ? 'map' : 'page';   // which way the finger set off
+            if (moved > 3 && way === 'map') { c.classList.add('is-panning'); this.touched = true; this.view.x -= (p[0] - q[0]) / this.view.s; this.view.y -= (p[1] - q[1]) / this.view.s; this.draw(); this.panned?.(); }
           }
         }
         if (e.pointerType === 'mouse') { link.set(this.km(...p), this); this.hover?.(p); }
@@ -207,8 +215,7 @@
       c.addEventListener('pointerleave', () => { if (link.from === this) link.set(null, this); this.hover?.(null); });
       c.addEventListener('wheel', (e) => {
         if (!this.live) return;
-        const board = c.closest('[data-board-scroll]'), scrolls = board && board.scrollHeight > board.clientHeight + 4;
-        if (scrolls && !e.ctrlKey && !e.metaKey && document.activeElement !== c) return;    // let the page scroll past
+        if (pageScrolls() && !e.ctrlKey && !e.metaKey && document.activeElement !== c) return;    // let the page scroll past
         e.preventDefault(); this.zoomBy(Math.exp(-clamp(e.deltaY, -120, 120) * (e.ctrlKey ? 0.01 : 0.0024)), ...pos(e), false);
       }, { passive: false });
       c.addEventListener('dblclick', (e) => { if (this.live) this.zoomBy(2, ...pos(e)); });

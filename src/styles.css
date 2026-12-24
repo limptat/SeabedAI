@@ -177,9 +177,9 @@
   /* Form fields */
   .field {
     @apply block h-10 w-full rounded-lg border border-ice/[0.14] bg-abyss/70 px-3 text-sm text-ice outline-none transition-[border-color,box-shadow]
-           placeholder:text-ice/35 hover:border-ice/25 focus:border-electric focus:ring-4 focus:ring-electric/15
+           placeholder:text-ice/50 hover:border-ice/25 focus:border-electric focus:ring-4 focus:ring-electric/15
            aria-[invalid=true]:border-alert aria-[invalid=true]:ring-alert/15
-           light:border-ice/20 light:placeholder:text-ice/55 light:hover:border-ice/35;
+           light:border-ice/20 light:placeholder:text-ice/65 light:hover:border-ice/35;
   }
   .field-label { @apply block text-[13px] font-medium text-ice/70 light:text-ice/80; }
 
@@ -192,7 +192,8 @@
   }
   /* Hidden tips take no room (display: none, not just transparent), so a tip under the last row of a table never gives
      the table a scrollbar. Shown, it still fades in (@starting-style). */
-  [data-tip]:hover::after, [data-tip]:focus-visible::after { @apply block opacity-100 starting:opacity-0; }
+  [data-tip]:focus-visible::after { @apply block opacity-100 starting:opacity-0; }
+  @media (hover: hover) { [data-tip]:hover::after { @apply block opacity-100 starting:opacity-0; } } /* not on touch screens, where a tap would leave it hanging */
   [data-tip]:disabled::after { @apply hidden; } /* a greyed-out button would fade its tip too, so it shows none */
   [data-tip][data-tip-center]::after { @apply right-auto left-1/2 -translate-x-1/2; } /* centred under wide controls */
   [data-tip][data-tip-up]::after { @apply top-auto bottom-full mt-0 mb-1.5; } /* opens upwards, for controls near the bottom edge */
@@ -212,9 +213,9 @@
 
   /* Status pills */
   .pill { @apply inline-flex h-7 items-center gap-2 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap; }
-  .pill-live { @apply border-ok/30 bg-ok/10 text-ok; }
+  .pill-live { @apply border-ok/30 bg-ok/10 text-ok light:bg-ok/[0.06]; }
   .pill-idle { @apply border-ice/12 bg-ice/[0.04] text-ice/70 light:text-ice/80; }
-  .pill-warn { @apply border-warn/30 bg-warn/10 text-warn; }
+  .pill-warn { @apply border-warn/30 bg-warn/10 text-warn light:bg-warn/[0.06]; }
   .pill-alert { @apply border-alert/30 bg-alert/10 text-alert; }
 
   /* Live dot with beacon ring */
@@ -280,7 +281,7 @@
   .switch[aria-checked="true"]::after { @apply left-[16px] bg-white; }
 
   /* Small uppercase label over a group of rows in a panel or menu (map layers: Survey, Maritime …). */
-  .group-label { @apply text-[11px] font-semibold text-ice/45 uppercase; }
+  .group-label { @apply text-[11px] font-semibold text-ice/56 uppercase light:text-ice/68; }
 
   /* Progress bar. The fill width is set inline (style="width: 62%"); data-tone="done" (ok), "warn" or "alert" recolour it. */
   .progress { @apply relative h-1.5 w-full overflow-hidden rounded-full bg-ice/10 light:bg-ice/12; }
@@ -335,16 +336,15 @@
   /* An item with an action of its own: pointed at or focused, its tick turns into the action (the selected project's ×).
      Where there is no pointer to hover with, both are there. */
   .menu-row { @apply relative; }
-  .menu-row:hover > .menu-item { @apply bg-ice/[0.06] text-ice; }
+  @media (hover: hover) { .menu-row:hover > .menu-item { @apply bg-ice/[0.06] text-ice; } }
   .menu-tick { @apply transition-opacity; }
   .menu-act {
     @apply absolute top-[calc(50%-0.625rem)] right-2 grid size-5 cursor-pointer place-items-center rounded-full bg-ice/[0.12] text-ice/70 opacity-0 transition outline-offset-1
            hover:bg-ice/25 hover:text-ice focus-visible:outline-2 focus-visible:outline-electric light:bg-ice/10 light:hover:bg-ice/20;
   }
   .menu-act::before { content: ""; position: absolute; inset: -0.75rem -0.5rem; }
-  .menu-row:is(:hover, :focus-within) > .menu-act { opacity: 1; }
-  .menu-row:is(:hover, :focus-within) .menu-tick { opacity: 0; }
-  @media (hover: none) { .menu-act { opacity: 1; } .menu-row .menu-tick { opacity: 1; margin-right: 2rem; } }
+  @media (hover: hover) { .menu-row:is(:hover, :focus-within) > .menu-act { opacity: 1; } .menu-row:is(:hover, :focus-within) .menu-tick { opacity: 0; } }
+  @media (hover: none) { .menu-act { opacity: 1; } .menu-row .menu-tick { margin-right: 2rem; } }
 
   /* Account menu. In a window too short for it, the menu scrolls, so nothing is ever out of reach. */
   .account-menu { @apply w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain; scrollbar-width: thin; }
@@ -372,7 +372,7 @@
   /* Page heading: eyebrow, title, one sentence on what the page is for, actions on the right */
   .page-eyebrow { @apply text-[13px] font-medium text-ice/55 light:text-ice/65; }
   .page-title { @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.01em] [font-stretch:112%]; }
-  .page-lede { @apply mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-ice/60; }
+  .page-lede { @apply mt-2 max-w-3xl text-[15px] leading-relaxed text-pretty text-ice/60 light:text-ice/72; }
 
   /* State marks for checks and tasks: the same four everywhere. Colour is never the only cue: each has its own shape. */
   .state-mark { @apply inline-grid size-4 shrink-0 place-items-center rounded-full; }
@@ -394,7 +394,7 @@
 
   /* Panel header with a title and optional actions */
   .panel-head { @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-ice/[0.07] px-5 py-4 light:border-ice/10; }
-  .panel-sub { @apply mt-0.5 text-sm text-ice/55; }
+  .panel-sub { @apply mt-0.5 text-sm text-ice/55 light:text-ice/70; }
 
   /* Tables */
   .tbl { @apply w-full border-collapse text-left text-sm; }
@@ -453,16 +453,16 @@
   .stat > dt { @apply flex items-center justify-between gap-2 text-[13px] font-medium text-ice/60 light:text-ice/70; }
   .stat-icon { @apply shrink-0 text-ice/45; }
   .stat > .stat-value { @apply mt-2 font-sans text-[1.75rem] leading-none font-semibold tracking-[-0.01em] tabular-nums [font-stretch:112%]; }
-  .stat-of { @apply text-base font-medium tracking-normal text-ice/45; }
+  .stat-of { @apply text-base font-medium tracking-normal text-ice/56 light:text-ice/70; }
   .stat > .stat-bar { @apply mt-3; }
-  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55; }
+  .stat > .stat-note { @apply mt-auto pt-2 text-xs text-ice/55 light:text-ice/70; }
   .stat[data-tone="alert"] .stat-num { @apply text-alert; }
   .stat[data-tone="warn"] .stat-num { @apply text-warn; }
 
   /* Note: one line of information that isn't an action, written "Note: …" (note() in app.js). Standard caption size and
-     colour (text-xs, ice/55) like every other caption; only "Note:" is medium weight. Used for who does something when it
+     colour (text-xs, ice/55, ice/70 by day) like every other caption; only "Note:" is medium weight. Used for who does something when it
      isn't you, when something becomes available, and short hints. Not a callout: callouts are for what blocks the work. */
-  .note { @apply text-xs leading-relaxed text-ice/55; }
+  .note { @apply text-xs leading-relaxed text-ice/55 light:text-ice/70; }
   .note-label { @apply font-medium; }
 
   /* A person's name, wherever it is shown (person() and names() in app.js): ASH Signature Blue (#00338F) by day,
@@ -589,6 +589,8 @@
   .project-status > b[data-tone="ok"] { @apply text-ok; }
   /* The ring is the process that is running. It and the words beside it go red, amber, green with how far it is (toneAt in home.js);
      the ring is a graphic, so it takes the brighter mark colours. With nothing running it is a quiet tile. */
+  /* By day the box turns white, like the pills beside it, so the small coloured line keeps its contrast */
+  .project-chip { @apply light:hover:bg-trench light:aria-expanded:bg-trench; }
   .project-ring { @apply relative grid size-8 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-electric light:text-sea; }
   .project-ring > svg { @apply absolute inset-0 hidden; }
   .project-ring[data-tone="alert"] { --ring: var(--color-alert-mark); } .project-ring[data-tone="warn"] { --ring: var(--color-warn-mark); } .project-ring[data-tone="ok"] { --ring: var(--color-ok-mark); }
@@ -640,6 +642,7 @@
   .board { @apply relative; }
   .board-none { @apply absolute inset-0 grid place-items-center px-6 text-center text-sm text-mist; }
   .board-none[hidden] { display: none; }
+  .board-scroll:has(> .has-open) { overflow: hidden; } /* an expanded card fills the board: nothing scrolls behind it */
   .board-ghost {
     @apply absolute top-0 left-0 z-0 rounded-2xl border-2 border-dashed border-electric/60 bg-electric/[0.06] light:border-sea/50 light:bg-sea/[0.06];
     transition: transform 0.22s ease-out, width 0.22s ease-out, height 0.22s ease-out;
@@ -692,6 +695,9 @@
   .foot-name { @apply truncate text-[13px] font-semibold text-foam; }
   .foot-meta { @apply min-w-0 truncate text-xs text-mist tabular-nums; }
   @container card (max-width: 325px) { .foot-extra { display: none; } }
+  /* The narrowest cards (a small laptop, a tablet on its side): the title keeps its room, the icon and the touch screen's buttons give way */
+  @container card (max-width: 200px) { .card-icon { display: none; } }
+  @media (hover: none) { @container card (max-width: 200px) { .card-acts { display: none; } } }
   .stepper { @apply -my-1 -ml-1.5 flex items-center gap-0.5; }
 
   /* Empty: what will be here, and the one thing to do about it, over a faint sketch of it */
@@ -715,6 +721,7 @@
   .chart { @apply relative min-h-0 flex-1 overflow-hidden; background: var(--map-sea); }
   .chart[hidden] { display: none; }
   .chart-canvas { @apply absolute inset-0 size-full cursor-crosshair touch-none outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-electric; }
+  .board.is-long .card:not(.is-open) .chart-canvas { touch-action: pan-y; } /* the board scrolls: one finger scrolls it (map.js) */
   .chart-canvas.is-over { @apply cursor-pointer; }
   .chart-canvas.is-panning { @apply cursor-grabbing; }
   .is-empty .map-tools, .is-empty .scale-bar { display: none; }
@@ -768,6 +775,7 @@
   .tiles > div { @apply min-w-0 rounded-lg bg-ice/[0.045] px-1.5 py-1.5; }
   .tiles dt { @apply truncate text-[11px] text-mist; } .tiles dd { @apply mt-px truncate font-mono text-[13px] font-semibold tracking-[-0.02em] text-ice tabular-nums; }
   @container card (max-height: 285px) { .tiles { display: none; } }
+  @container card (max-width: 215px) { .tiles { grid-template-columns: 0.8fr 1.4fr 0.7fr; gap: 0.25rem; } .tiles > div { padding-inline: 0.25rem; } }
 
   /* Processing progress */
   .card[data-card="prog"] .card-fill { @apply flex flex-col justify-between gap-3 overflow-y-auto px-3.5 pt-3.5 pb-4; }
@@ -791,6 +799,7 @@
   .proc-name { @apply block truncate text-[13px] font-medium text-foam; } .proc-sub { @apply mt-0.5 block truncate text-xs text-mist; }
   .proc.is-busy .proc-name { @apply font-semibold text-ice; }
   @container card (max-height: 285px) { .proc-main { padding-block: 0.4375rem; } }
+  @container card (max-width: 235px) { .proc-main { padding-left: 0.75rem; } .proc-name { font-size: 12px; } }
   .proc-state { @apply inline-flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums; } .proc-state.is-busy { @apply text-[15px] font-[650] text-info; }
 
   /* AI QC log */
@@ -809,7 +818,8 @@
   .entry[data-fresh] { animation: entry-in 0.5s ease-out; }
 
   /* Layers */
-  .layer { @apply flex items-center gap-2 rounded-lg px-1.5 py-1.5; } .layer.is-off p { @apply text-mist; }
+  .layer { @apply flex items-center gap-2 rounded-lg px-1.5 py-1.5; } .layer.is-off p { @apply text-mist; } .layer-name { @apply min-w-0 flex-1; }
+  @container card (max-width: 330px) { .layer { flex-wrap: wrap; } .layer-name { flex-basis: calc(100% - 3rem); } .layer > .pill { margin: -0.125rem 0 0.25rem 2.25rem; } }   /* narrow: the pill goes under the name */
   .opacity { @apply mx-3.5 mt-2 mb-3.5 grid grid-cols-[auto_1fr_3rem] items-center gap-3 border-t border-ice/[0.07] pt-3 text-xs text-ice/65 light:text-ice/75; } .opacity output { @apply text-right text-ice; }
 
   @keyframes card-in { from { opacity: 0; } }
@@ -822,13 +832,13 @@
 :root {
   --map-sea: #041521; --map-shoal: #0E5A84; --map-land: #132C3C; --map-coast: rgb(140 200 226 / 0.4); --map-contour: rgb(120 205 240 / 0.17); --map-border: rgb(232 242 246 / 0.16);
   --map-label: rgb(232 242 246 / 0.62); --map-label-sea: rgb(126 190 220 / 0.7); --map-halo: rgb(3 15 24 / 0.75); --map-ground: rgb(3 15 24 / 0.8);
-  --map-signal: #00CCFF; --map-signal-soft: rgb(0 204 255 / 0.3); --map-text: #E8F2F6; --map-line: rgb(232 242 246 / 0.32);
+  --map-signal: #00CCFF; --map-text: #E8F2F6; --map-line: rgb(232 242 246 / 0.32);
   --map-conf-lo: #3E87A8; --map-conf-mid: #16B4E0; --map-conf-hi: #C4F3FF;
 }
 [data-color-mode="light"] {
   --map-sea: #EAF3F8; --map-shoal: #7DBBDB; --map-land: #F4F1EA; --map-coast: rgb(40 84 108 / 0.5); --map-contour: rgb(2 90 150 / 0.2); --map-border: rgb(10 26 37 / 0.22);
   --map-label: rgb(10 26 37 / 0.72); --map-label-sea: rgb(0 84 128 / 0.8); --map-halo: rgb(255 255 255 / 0.8); --map-ground: rgb(255 255 255 / 0.88);
-  --map-signal: #0068A0; --map-signal-soft: rgb(0 104 160 / 0.3); --map-text: #0A1A25; --map-line: rgb(10 26 37 / 0.4);
+  --map-signal: #0068A0; --map-text: #0A1A25; --map-line: rgb(10 26 37 / 0.4);
   --map-conf-lo: #6FAFD0; --map-conf-mid: #026BE3; --map-conf-hi: #00246B;
 }
 
@@ -838,4 +848,13 @@
   input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { font-size: 1rem; }
   .link, .toggle, .switch, .tap { position: relative; }
   .link::before, .toggle::before, .switch::before, .tap::before { content: ""; position: absolute; inset: -0.5rem -0.375rem; }
+  /* Sliders: the track looks as thin as before, but 28px of it takes the finger */
+  .range, .conf-range { box-sizing: content-box; padding-block: 11px; margin-block: -11px; background-clip: content-box; }
+  .conf-range { margin-bottom: -7px; }
+}
+
+/* High contrast (Windows): colours are replaced there, so what shows a state by its fill alone keeps its own, and buttons get an edge */
+@media (forced-colors: active) {
+  .tick, .switch, .toggle, .progress, .range, .conf-range, .state-mark, .live-dot, .project-ring, .gauge, .spark, .mode-switch, .segmented { forced-color-adjust: none; }
+  .btn { border: 1px solid ButtonText; }
 }

@@ -19,7 +19,9 @@
 
   // Not signed in: back to the login page
   const me = session.get();
-  if (!me) { location.replace(colorMode.carry('login.html')); return; }
+  const leave = () => location.replace(colorMode.carry('login.html'));
+  if (!me) { leave(); return; }
+  addEventListener('pageshow', (e) => { if (e.persisted && !session.get()) leave(); });   // Back, after signing out: the browser may have kept the page
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const num = (v) => v.toLocaleString('en-GB');
@@ -269,7 +271,7 @@
     db.line = Math.min(db.line, L.ready - 1); const ln = L.sv.sbpLines[db.line];
     if (!bar.children.length) bar.innerHTML = '<div class="segmented is-floating" role="group" aria-label="View"><button type="button" data-view="profile">Profile</button><button type="button" data-view="map">Map</button></div>';
     bar.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === db.sbpView)));
-    const key = `${ln.name}${L.ready}`; if (foot.dataset.key !== key) { foot.dataset.key = key; foot.innerHTML = `<div class="foot-row"><div class="stepper"><button type="button" class="card-act" data-line="-1" aria-label="Previous line" data-tip="Previous line" data-tip-up data-tip-start>${icon('chevron-left')}</button><span class="font-mono text-[13px] font-semibold">${ln.name}</span><button type="button" class="card-act" data-line="1" aria-label="Next line" data-tip="Next line" data-tip-up>${icon('chevron-right')}</button></div><p class="foot-meta">${ln.len.toFixed(1)} km · ${db.line + 1} of ${L.ready}${L.ready < 12 ? ` ready, ${12 - L.ready} to go` : ' lines'}</p></div>`; }
+    const key = `${ln.name}${L.ready}`; if (foot.dataset.key !== key) { foot.dataset.key = key; foot.innerHTML = `<div class="foot-row"><div class="stepper"><button type="button" class="card-act" data-line="-1" aria-label="Previous line" data-tip="Previous line" data-tip-up data-tip-start>${icon('chevron-left')}</button><span class="font-mono text-[13px] font-semibold">${ln.name}</span><button type="button" class="card-act" data-line="1" aria-label="Next line" data-tip="Next line" data-tip-up>${icon('chevron-right')}</button></div><p class="foot-meta"><span class="foot-extra">${ln.len.toFixed(1)} km · </span>${db.line + 1} of ${L.ready}${L.ready < 12 ? ` ready, ${12 - L.ready} to go` : ' lines'}</p></div>`; }
     drawProfile(); charts.sbp.draw();
   }
   card('sbp').addEventListener('click', (e) => { const v = e.target.closest('[data-view]'), l = e.target.closest('[data-line]'), L = lines(); if (v) { db.sbpView = v.dataset.view; subBottom(); if (db.sbpView === 'map') charts.sbp.fit(home('sbp'), { animate: false }); } if (l && L) { db.line = (db.line + +l.dataset.line + L.ready) % L.ready; subBottom(); part('sbp', 'foot').querySelector(`[data-line="${l.dataset.line}"]`)?.focus({ preventScroll: true }); } });
@@ -330,7 +332,7 @@
     const total = TOTALS(SURVEYS[prj.survey]), html = ORDER.map((k) => {
       const r = runOf(prj, k), w = WORKFLOWS[k], files = k === 'pos' ? w.files : `${total[k]} ${w.files}`;
       const right = !r ? `<button type="button" class="btn btn-secondary btn-sm" data-run="${k}" aria-label="Run ${w.name}">${icon('play', 'size-3')}Run</button>` : r.state === 'done' ? `<span class="proc-state text-ok"><span class="state-mark state-done">${icon('check', 'size-2.5', 3.5)}</span>Done</span>` : r.state === 'queued' ? '<span class="proc-state text-ice/60">Waiting</span>' : `<span class="proc-state is-busy"><span class="live-dot"></span><span data-run-p="${k}"></span></span>`;
-      return `<li class="proc${db.logRun === k ? ' is-on' : ''}${r?.state === 'running' ? ' is-busy' : ''}"><button type="button" class="proc-main" ${r ? `data-log="${k}" aria-label="Show the log of ${w.name}"` : 'disabled'}><span class="proc-name">${w.name}</span><span class="proc-sub">${files}</span></button>${right}</li>`;
+      return `<li class="proc${db.logRun === k ? ' is-on' : ''}${r?.state === 'running' ? ' is-busy' : ''}"><button type="button" class="proc-main" ${r ? `data-log="${k}"` : 'disabled'}><span class="proc-name">${w.name}</span><span class="proc-sub">${files}</span>${r ? '<span class="sr-only">Show its log</span>' : ''}</button>${right}</li>`;
     }).join('');
     if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = `<ul>${html}</ul>`; }
     prj.runs.forEach((r) => { const e = $(`[data-run-p="${r.kind}"]`, el); if (e) e.textContent = `${Math.round(r.p * 100)}%`; });
@@ -341,14 +343,23 @@
   let newest = 0;
   function log() {
     const prj = cur(), bar = part('log', 'log-bar'), el = part('log', 'fill'), any = prj?.runs.some((r) => r.entries.length); bar.hidden = el.hidden = !any; setCount('log', any ? prj.runs.reduce((a, r) => a + r.entries.length, 0) : 0);
-    empty('log', { on: !any, title: 'Nothing logged yet', text: 'What AI reads, finds and doubts during a process is listed here.' }); if (!any) { bar.dataset.html = ''; bar.innerHTML = ''; return; }
+    empty('log', { on: !any, title: 'Nothing logged yet', text: 'What AI reads, finds and doubts during a process is listed here.' }); if (!any) { bar.innerHTML = ''; return; }
     if (!runOf(prj, db.logRun)) db.logRun = 'all';
     const mine = prj.runs.filter((r) => db.logRun === 'all' || r.kind === db.logRun).flatMap((r) => r.entries), n = (t) => mine.filter((e) => e.type === t).length;
-    const head = `<select class="field log-select" data-log-run aria-label="Process"><option value="all"${db.logRun === 'all' ? ' selected' : ''}>All processes</option>${ORDER.filter((k) => runOf(prj, k)).map((k) => `<option value="${k}"${db.logRun === k ? ' selected' : ''}>${WORKFLOWS[k].name}</option>`).join('')}</select><div class="log-chips" role="group" aria-label="Show">${[['all', 'All', 0], ['alert', 'Alerts', n('alert')], ['result', 'Results', n('result')]].map(([k, t, c]) => `<button type="button" class="chip" data-log-type="${k}" aria-pressed="${db.logType === k}">${t}${c ? `<span class="count">${c}</span>` : ''}</button>`).join('')}</div>`;
-    if (bar.dataset.html !== head) { const f = document.activeElement?.closest?.('[data-log-bar]') ? document.activeElement.dataset : null; bar.dataset.html = head; bar.innerHTML = head; if (f) (f.logType ? $(`[data-log-type="${f.logType}"]`, bar) : $('[data-log-run]', bar))?.focus(); }
+    // The two filters are filled apart, and only when they change: an open list must not close because an entry came in
+    if (!bar.children.length) bar.innerHTML = '<select class="field log-select" data-log-run aria-label="Process"></select><div class="log-chips" role="group" aria-label="Show"></div>';
+    const [select, chips] = bar.children, options = `<option value="all">All processes</option>${ORDER.filter((k) => runOf(prj, k)).map((k) => `<option value="${k}">${WORKFLOWS[k].name}</option>`).join('')}`;
+    if (select.dataset.html !== options) { select.dataset.html = options; select.innerHTML = options; } if (select.value !== db.logRun) select.value = db.logRun;
+    const types = `${[['all', 'All', 0], ['alert', 'Alerts', n('alert')], ['result', 'Results', n('result')]].map(([k, t, c]) => `<button type="button" class="chip" data-log-type="${k}" aria-pressed="${db.logType === k}">${t}${c ? `<span class="count">${c}</span>` : ''}</button>`).join('')}`;
+    if (chips.dataset.html !== types) { const f = document.activeElement?.dataset?.logType; chips.dataset.html = types; chips.innerHTML = types; if (f) $(`[data-log-type="${f}"]`, chips)?.focus(); }
     const list = mine.filter((e) => db.logType === 'all' || e.type === db.logType).sort((a, b) => b.time - a.time || b.id - a.id), top = Math.max(0, ...mine.map((e) => e.id));
     const html = list.length ? `<ol>${list.map((e) => `<li class="entry" data-type="${e.type}"${newest && e.id > newest ? ' data-fresh' : ''}><span class="entry-mark">${e.type === 'alert' ? icon('triangle-alert', 'size-3.5') : e.type === 'result' ? icon('sparkles', 'size-3.5') : ''}</span><div class="min-w-0"><p class="entry-text">${e.type === 'alert' ? '<span class="sr-only">Alert: </span>' : ''}${esc(e.text)}</p><p class="entry-meta"><time>${hhmm(e.time)}</time>${db.logRun === 'all' ? `<span>${WORKFLOWS[e.kind].short}</span>` : ''}${e.place ? `<button type="button" class="link tap entry-place" data-place="${e.id}" aria-label="Show on map">${icon('map-pin', 'size-3')}Map</button>` : ''}</p></div></li>`).join('')}</ol>` : `<p class="px-4 py-8 text-center text-[13px] text-ice/55">No ${db.logType === 'alert' ? 'alerts' : 'results'} here.</p>`;
-    const sig = html.replaceAll(' data-fresh', ''); if (el.dataset.html !== sig) { el.dataset.html = sig; el.innerHTML = html; } newest = Math.max(newest, top);
+    const sig = html.replaceAll(' data-fresh', ''), of = `${prj.id} ${db.logRun} ${db.logType}`;
+    if (el.dataset.html !== sig) {   // new entries come in at the top: what you are reading, and the focus, stay where they are
+      const at = el.dataset.of === of ? el.scrollTop : 0, tall = el.scrollHeight, f = document.activeElement?.dataset?.place;
+      el.dataset.html = sig; el.dataset.of = of; el.innerHTML = html; el.scrollTop = at > 4 ? at + el.scrollHeight - tall : 0; if (f) $(`[data-place="${f}"]`, el)?.focus({ preventScroll: true });
+    }
+    newest = Math.max(newest, top);
   }
   function showPlace(id) {
     const e = cur()?.runs.flatMap((r) => r.entries).find((x) => x.id === +id); if (!e?.place) return; let to = e.kind === 'pos' ? 'sss' : e.kind; if (!visible(to).length) to = ['sss', 'mag', 'sbp'].find((k) => visible(k).length); if (!to) { toast('Its layer is still on the way.'); return; }
@@ -358,8 +369,9 @@
   /* ── Layers ── */
   function layerList() {
     const list = ['sss', 'sbp', 'mag'].flatMap(layers), el = part('layers', 'fill'); setCount('layers', list.length); el.hidden = !list.length; empty('layers', { on: !list.length, title: 'No layers yet', text: 'Each finished process adds one.' }); if (!list.length) return;
-    const html = `<ul class="px-2 pt-1">${list.map((l) => { const on = !db.off.has(l.id); return `<li class="layer${on ? '' : ' is-off'}"><button type="button" class="card-act" data-eye="${l.id}" aria-pressed="${on}" aria-label="${on ? 'Hide' : 'Show'} ${esc(l.name)}" data-tip="${on ? 'Hide' : 'Show'}" data-tip-right>${icon(on ? 'eye' : 'eye-off')}</button><div class="min-w-0 flex-1"><p class="truncate text-[13px] font-medium">${esc(l.name)}</p><p class="truncate text-xs text-ice/55">${l.when ? `Side-scan mosaic · ${l.when}` : esc(l.from)}</p></div>${l.released ? '<span class="pill pill-live pill-sm">Released</span>' : ''}</li>`; }).join('')}</ul><label class="opacity"><span>Mosaic opacity</span><input type="range" class="range" min="10" max="100" step="5" value="${db.opacity}" style="--value:${((db.opacity - 10) / 90) * 100}%" data-opacity /><output class="font-mono">${db.opacity}%</output></label>`;
-    if (el.dataset.html !== html && !document.activeElement?.matches?.('[data-opacity]')) { const f = document.activeElement?.dataset?.eye; el.dataset.html = html; el.innerHTML = html; if (f) $(`[data-eye="${f}"]`, el)?.focus(); }
+    if (!el.children.length) el.innerHTML = `<ul class="px-2 pt-1"></ul><label class="opacity"><span>Mosaic opacity</span><input type="range" class="range" min="10" max="100" step="5" value="${db.opacity}" style="--value:${((db.opacity - 10) / 90) * 100}%" data-opacity /><output class="font-mono">${db.opacity}%</output></label>`;
+    const ul = el.firstElementChild, html = list.map((l) => { const on = !db.off.has(l.id); return `<li class="layer${on ? '' : ' is-off'}"><button type="button" class="card-act" data-eye="${l.id}" aria-pressed="${on}" aria-label="${on ? 'Hide' : 'Show'} ${esc(l.name)}" data-tip="${on ? 'Hide' : 'Show'}" data-tip-right>${icon(on ? 'eye' : 'eye-off')}</button><div class="layer-name"><p class="truncate text-[13px] font-medium">${esc(l.name)}</p><p class="truncate text-xs text-ice/55">${l.when ? `Side-scan<span class="foot-extra"> mosaic</span> · ${l.when}` : esc(l.from)}</p></div>${l.released ? '<span class="pill pill-live pill-sm">Released</span>' : ''}</li>`; }).join('');
+    if (ul.dataset.html !== html) { const f = document.activeElement?.dataset?.eye; ul.dataset.html = html; ul.innerHTML = html; if (f) $(`[data-eye="${f}"]`, ul)?.focus(); }
   }
 
   /* ══ Header ══════════════════════════════════════════════════════════════ */
@@ -384,7 +396,7 @@
     // The selected project carries its own way out: point at it and its tick turns into ×
     const item = (p) => {
       const n = p.runs.filter((r) => r.state === 'done').length, on = p.id === db.current;
-      const row = `<button type="button" role="menuitemradio" aria-checked="${on}" class="menu-item" data-open="${p.id}">${icon('map-pinned', 'size-4 shrink-0 text-ice/50')}<span class="min-w-0 flex-1"><span class="block truncate text-ice">${esc(p.name)}</span><span class="block text-xs font-normal text-ice/55">${p.blank ? 'No survey files' : `${p.sample ? 'Sample survey · ' : ''}${n} of 4 processed`}</span></span>${on ? icon('check', 'menu-tick size-4 shrink-0 text-electric light:text-sea') : ''}</button>`;
+      const row = `<button type="button" role="menuitemradio" aria-checked="${on}" class="menu-item" data-open="${p.id}">${icon('map-pinned', 'size-4 shrink-0 text-ice/50')}<span class="min-w-0 flex-1"><span class="block truncate text-ice">${esc(p.name)}</span><span class="block text-xs font-normal text-ice/60">${p.blank ? 'No survey files' : `${p.sample ? 'Sample survey · ' : ''}${n} of 4 processed`}</span></span>${on ? icon('check', 'menu-tick size-4 shrink-0 text-electric light:text-sea') : ''}</button>`;
       return on ? `<div class="menu-row" role="none">${row}<button type="button" role="menuitem" class="menu-act" data-open="" aria-label="Close ${esc(p.name)}" data-tip="Close project" data-tip-up>${icon('x', 'size-3', 2.5)}</button></div>` : row;
     };
     $('[data-project-menu] [data-menu-panel]').innerHTML = `<div class="p-1.5"><p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Projects</p>${db.projects.map(item).join('')}</div><div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5"><button type="button" role="menuitem" class="menu-item" data-new>${icon('map-pin-plus', 'size-4 shrink-0 text-ice/50')}New project</button></div>`;
@@ -419,7 +431,8 @@
 
   /* ══ The board ═══════════════════════════════════════════════════════════ */
   const saved = store.get(LAYOUT_KEY);
-  const board = new Board(root, { cards: CARDS, order: CARD_ORDER, saved, onChange: (s) => { store.set(LAYOUT_KEY, s); $('[data-board-none]').hidden = s.items.length > 0; lockMark(); if (viewOpen()) viewItems(); } });
+  const noneNote = () => { $('[data-board-none]').hidden = board.items.length > 0; };
+  const board = new Board(root, { cards: CARDS, order: CARD_ORDER, saved, onChange: (s) => { store.set(LAYOUT_KEY, s); noneNote(); lockMark(); if (viewOpen()) viewItems(); } });
   $('[data-view-icon]').innerHTML = icon('settings-2', 'size-4 text-foam');
   $('[data-board-fit]', tools).innerHTML = icon('maximize'); $('[data-board-reset]', tools).innerHTML = icon('rotate-ccw');
   function lockMark() { const b = $('[data-lock]', tools), label = board.locked ? 'Unlock layout' : 'Lock layout'; b.innerHTML = icon(board.locked ? 'lock' : 'lock-open'); b.classList.toggle('is-on', board.locked); b.dataset.tip = label; b.setAttribute('aria-label', label); }
@@ -444,19 +457,23 @@
   const dialog = $('[data-new-project]'), nameField = $('#project-name'), nameError = $('#project-name-error');
   const bad = (on) => { nameField.setAttribute('aria-invalid', String(on)); nameError.classList.toggle('hidden', !on); };
   const newProject = () => { nameField.value = ''; bad(false); dialog.showModal(); nameField.focus(); };
-  $('form', dialog).addEventListener('submit', (e) => { e.preventDefault(); const name = nameField.value.trim(); if (!name) { bad(true); nameField.focus(); return; } const id = `p${Date.now()}`; db.projects.push(project({ id, name, survey: 'b' })); dialog.close(); openProject(id); toast('Project created. Run a process to begin.', { tone: 'success' }); });
+  $('form', dialog).addEventListener('submit', (e) => { e.preventDefault(); const name = nameField.value.trim(); if (!name) { bad(true); nameField.focus(); return; } const id = `p${Date.now()}`; db.projects.push(project({ id, name, survey: 'b' })); dialog.close(); openProject(id); regain('[data-card="proc"] [data-run]', PROJECT); toast('Project created. Run a process to begin.', { tone: 'success' }); });
   nameField.addEventListener('input', () => bad(false)); $('[data-cancel]', dialog).addEventListener('click', () => dialog.close()); dialog.addEventListener('pointerdown', (e) => { if (e.target === dialog) dialog.close(); });
 
+  // A button often goes away with what it starts. The focus then moves to the first of these that is there, so the keyboard keeps its place
+  const regain = (...spots) => { if (document.activeElement?.getClientRects().length && document.activeElement !== document.body) return; spots.map((sel) => $(sel)).find((el) => el?.getClientRects().length)?.focus({ preventScroll: true }); };
+  const PROJECT = '[data-project-menu] [data-menu-trigger]';
+
   document.addEventListener('click', (e) => {
-    const t = (sel) => e.target.closest(sel); let b;
-    if ((b = t('[data-open]'))) { projectMenu.close({ restoreFocus: true }); if (b.dataset.open !== (db.current || '')) openProject(b.dataset.open); }
+    const t = (sel) => e.target.closest(sel), host = t('.card')?.dataset.card; let b;
+    if ((b = t('[data-open]'))) { projectMenu.close({ restoreFocus: true }); if (b.dataset.open !== (db.current || '')) openProject(b.dataset.open); regain(PROJECT); }
     else if (t('[data-new]')) { projectMenu.close(); newProject(); }
-    else if ((b = t('[data-run]'))) start(b.dataset.run);
+    else if ((b = t('[data-run]'))) { const kind = b.dataset.run; start(kind); regain(host === 'proc' ? `[data-log="${kind}"]` : `[data-card="${host}"] [data-expand]`, PROJECT); }
     else if ((b = t('[data-log]'))) { db.logRun = db.logRun === b.dataset.log ? 'all' : b.dataset.log; db.logType = 'all'; board.show('log'); processes(); log(); $(`[data-log="${b.dataset.log}"]`)?.focus({ preventScroll: true }); }
     else if ((b = t('[data-log-type]'))) { db.logType = b.dataset.logType; log(); }
     else if ((b = t('[data-place]'))) showPlace(b.dataset.place);
     else if ((b = t('[data-eye]'))) { const id = b.dataset.eye; db.off.has(id) ? db.off.delete(id) : db.off.add(id); refresh(); }
-    else if (t('[data-connect]')) { const prj = cur(); prj.live = true; refresh(); setFollow(true); toast('Vessel feed connected.', { tone: 'success' }); }
+    else if (t('[data-connect]')) { const prj = cur(); prj.live = true; refresh(); setFollow(true); regain('[data-follow]', PROJECT); toast('Vessel feed connected.', { tone: 'success' }); }
     else if ((b = t('[data-expand]'))) board.expand(b.closest('.card').dataset.card);
     else if ((b = t('[data-hide]'))) { const id = b.closest('.card').dataset.card; board.hide(id); toast(`${CARDS[id].title} is hidden. Bring it back from View.`); $('[data-view-menu] [data-menu-trigger]').focus({ preventScroll: true }); }
     else if (t('[data-toggle-all]')) { board.shown.size === CARD_ORDER.length ? board.hideAll() : board.showAll(); if (viewOpen()) viewItems(); }
@@ -488,16 +505,24 @@
 
   /* ══ Time ════════════════════════════════════════════════════════════════ */
   let last = performance.now();
-  setInterval(() => {   // ten times a second: the vessel, and the process that runs
+  setInterval(() => {   // ten times a second: the process that runs
     const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; if (document.hidden) return;
     for (const prj of db.projects) { const r = prj.runs.find((x) => x.state === 'running'); if (!r) continue; const before = prj.runs.reduce((a, x) => a + x.entries.length, 0), ready = Math.floor(r.p * 12); r.p = Math.min(1, r.p + dt / (WORKFLOWS[r.kind].seconds * (r.slow || 1))); pushEntries(prj, r); if (r.p >= 1) { finish(prj, r); continue; } if (prj !== cur()) continue; projectStatus(); progress(); processes(); const fresh = prj.runs.reduce((a, x) => a + x.entries.length, 0) !== before; if (fresh) log(); if (r.kind === 'sbp' && Math.floor(r.p * 12) !== ready) { maps(); layerList(); } else if (r.kind !== 'pos' && !has(prj, r.kind)) { const b = $('.card-empty-busy', card(r.kind)); if (b) b.lastChild.textContent = `Running, ${Math.round(r.p * 100)}%`; } }
-    const prj = cur(); if (!prj?.live) return; const sv = SURVEYS[prj.survey], l = sv.lanes[sail.lane]; sail.sog = 4.2 + (noise(now / 9000, 3) - 0.5) * 0.5; sail.drift = (noise(now / 7000, 12) - 0.5) * 0.006;
+  }, 100);
+  // The vessel sails on the screen's own clock, so it glides: thirty drawings a second, and only while its map can be seen
+  let drawn = performance.now(), inView = true; const pace = reduced() ? 500 : 30;
+  new IntersectionObserver((seen) => { inView = seen.at(-1).isIntersecting; }).observe(card('vessel'));
+  requestAnimationFrame(function glide() {
+    requestAnimationFrame(glide); const now = performance.now(), prj = cur(), dt = Math.min(0.5, (now - drawn) / 1000); if (now - drawn < pace) return; drawn = now; if (!prj?.live) return;
+    const sv = SURVEYS[prj.survey], l = sv.lanes[sail.lane], c = charts.vessel; sail.sog = 4.2 + (noise(now / 9000, 3) - 0.5) * 0.5; sail.drift = (noise(now / 7000, 12) - 0.5) * 0.006;
     sail.s += sail.dir * sail.sog * 0.000514 * dt * 5;                                             // five times real speed, so the movement shows
     if (sail.s > l.to || sail.s < l.from) { sail.dir *= -1; sail.lane = (sail.lane + 1) % sv.magLines.length; sail.s = clamp(sail.s, sv.lanes[sail.lane].from, sv.lanes[sail.lane].to); }
-    const c = charts.vessel; if (db.follow && !c.canvas.classList.contains('is-panning') && now > (c.busyUntil || 0)) { const p = where(); c.view.x += (p.x - c.view.x) * 0.2; c.view.y += (p.y - c.view.y) * 0.2; } c.draw();
-  }, 100);
+    if (!inView || (board.open && board.open !== 'vessel')) return;
+    if (db.follow && !c.flying && !c.canvas.classList.contains('is-panning')) { const p = where(), k = 1 - Math.exp(-dt / 0.45); c.view.x += (p.x - c.view.x) * k; c.view.y += (p.y - c.view.y) * k; }
+    c.draw();
+  });
   setInterval(() => { const prj = cur(); if (document.hidden || !prj?.live) return; prj.age = (prj.age + 1) % 3; if (!prj.age) { gnss.hdop = clamp(gnss.hdop + (noise(Date.now() / 5000, 44) - 0.5) * 0.14, 0.6, 0.98); gnss.sats = 18 + Math.round(noise(Date.now() / 20000, 8) * 4); gnss.hist.push(gnss.hdop); gnss.hist.shift(); } positioning(); readings(); }, 1000);
 
-  lockMark(); refresh(); aim(false); if (cur()) for (const k of ['sss', 'sbp', 'mag']) revealLayer(k); else revealLayer('sss');
+  lockMark(); noneNote(); refresh(); aim(false); if (cur()) for (const k of ['sss', 'sbp', 'mag']) revealLayer(k); else revealLayer('sss');
   document.documentElement.classList.add('is-ready');
 })();

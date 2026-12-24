@@ -8,8 +8,8 @@
      cards      { id: { el, title, min: [w, h], want: [w, h], small } }
      .show(id) .hide(id) .showAll() .hideAll() .fit() .reset() .setLocked(bool) .expand(id | null) .state()
 
-   Three sizes: 24 columns that fit the window (from 1180px wide, where cards can be moved), a two-column board that
-   scrolls (from 720px), and one column (phones).
+   Three sizes: 24 columns that fit the window (from 1130px wide, where cards can be moved), a board two and three
+   abreast that scrolls (from 680px), and one column (phones).
 
    Angular: <app-board> with cdkDrag for the headers; the layout rules (swap, moveEdge, absorb, split) are plain functions.
    ────────────────────────────────────────────────────────────────────────── */
@@ -34,13 +34,13 @@
       Object.assign(this, { root, cards, order, onChange });
       this.ghost = Object.assign(document.createElement('div'), { className: 'board-ghost', hidden: true }); this.ghost.setAttribute('aria-hidden', 'true'); root.append(this.ghost);
       this.memory = {}; this.custom = false; this.locked = !!saved?.locked; this.shown = new Set(order.filter((id) => !cards[id].off));
-      if (saved?.items?.length && saved.items.every((i) => cards[i.id])) { this.items = saved.items; this.custom = !!saved.custom; this.shown = new Set(saved.items.map((i) => i.id)); } else this.items = this.pack([...this.shown]);
+      if (Array.isArray(saved?.items) && saved.items.every((i) => cards[i.id])) { this.items = saved.items; this.custom = !!saved.custom; this.shown = new Set(saved.items.map((i) => i.id)); } else this.items = this.pack([...this.shown]);
       if (!this.valid(this.items)) { this.items = this.pack([...this.shown]); this.custom = false; }
       Object.entries(cards).forEach(([id, c]) => this.wire(id, c.el));
       root.classList.add('is-still'); this.place(); this.setLocked(this.locked, true);
       new ResizeObserver(() => { root.classList.add('is-still'); this.place(); clearTimeout(this.calm); this.calm = setTimeout(() => root.classList.remove('is-still'), 120); }).observe(root.parentElement);
     }
-    get mode() { const w = this.root.parentElement.clientWidth; return w >= 1130 ? 'wide' : w >= 680 ? 'pair' : 'single'; }
+    get mode() { const w = this.root.parentElement.offsetWidth; return w >= 1130 ? 'wide' : w >= 680 ? 'pair' : 'single'; }
     get movable() { return this.mode === 'wide' && !this.locked; }
     valid(items) { return items.every((i) => i.x >= 0 && i.y >= 0 && i.w > 0 && i.h > 0 && i.x + i.w <= COLS && i.y + i.h <= ROWS) && items.reduce((a, i) => a + i.w * i.h, 0) <= COLS * ROWS && !items.some((a, k) => items.some((b, m) => m > k && overlap(a.x, a.x + a.w, b.x, b.x + b.w) && overlap(a.y, a.y + a.h, b.y, b.y + b.h))); }
 
@@ -144,11 +144,11 @@
         for (const id of list) { const c = this.cards[id], w = !two || id === 'log' ? W : c.small ? third : half; if (used + w > W + 2) flush(); row.push({ id, w, h: c.tall }); used += w + GAP; }
         flush(); height = y - GAP;
       }
-      if (this.open) out[this.open] = { x: 0, y: mode === 'wide' ? 0 : box.scrollTop, w: W, h: H };
-      this.height = Math.max(0, height); return out;
+      if (this.open) out[this.open] = { x: 0, y: box.scrollTop, w: W, h: H };
+      this.height = Math.max(0, height); this.long = this.height > H + 4; return out;
     }
     place(items = this.items, skip = null) {
-      this.root.classList.toggle('is-movable', this.movable); const r = this.rects(items); this.root.style.height = `${this.height}px`;
+      this.root.classList.toggle('is-movable', this.movable); const r = this.rects(items); this.root.classList.toggle('is-long', this.long); this.root.style.height = `${this.height}px`;
       for (const [id, c] of Object.entries(this.cards)) {
         const on = !!r[id]; if (c.el.hidden === on) { c.el.hidden = !on; if (on) { c.el.classList.add('is-new'); setTimeout(() => c.el.classList.remove('is-new'), 420); } }
         if (on && id !== skip) { c.el.style.transform = `translate(${r[id].x}px, ${r[id].y}px)`; c.el.style.width = `${r[id].w}px`; c.el.style.height = `${r[id].h}px`; }

@@ -176,22 +176,22 @@
   const n = (v) => v.toLocaleString('en-GB');
   const WORKFLOWS = {
     pos: {
-      name: 'Positioning QC', short: 'Positioning', files: 'GNSS and INS logs', unit: 'h logged', total: 6, seconds: 9, needs: 'pos',
+      name: 'Positioning QC', short: 'Positioning', files: 'GNSS and INS logs', seconds: 9,
       log: (sv) => [[0, 'info', 'Reading the GNSS and INS logs.'], [0.3, 'info', 'Matched to the survey lines.'], [0.55, 'alert', 'GNSS dropped out for 6 s on L03. The gap was bridged with INS.', sv.lanes[2].track.at(sv.main.length * 0.27, sv.lanes[2].d)], [1, 'result', 'Positions are within 0.05 m on 99.2% of the lines.']],
     },
     sss: {
-      name: 'Side-scan mosaic', short: 'Side-scan', files: `XTF lines`, unit: 'lines', seconds: 14, layer: 'sss',
+      name: 'Side-scan mosaic', short: 'Side-scan', files: 'XTF lines', seconds: 14,
       log: (sv) => {
         const top = sv.contacts.at(-1), strong = sv.contacts.filter((c) => c.conf >= 75).length;
         return [[0, 'info', `Reading ${sv.lanes.length} XTF lines.`], [0.2, 'info', 'Slant range and gain corrected.'], [0.42, 'alert', 'The towfish swung off L05 for 90 m. Check the overlap there.', sv.lanes[4].track.at(sv.main.length * 0.74, sv.lanes[4].d)], [0.62, 'info', `Mosaic built at ${sv.res} m per pixel.`], [0.84, 'result', `${n(sv.contacts.length)} contacts found, ${n(strong)} of them at 75% or more.`], [1, 'result', `Strongest contact: ${top.type.toLowerCase()} ${top.conf}%, ${top.size} m, on ${top.line}.`, [top.x, top.y]]];
       },
     },
     sbp: {
-      name: 'Sub-bottom horizons', short: 'Sub-bottom', files: 'Coda lines', unit: 'lines', seconds: 12, layer: 'sbp',
+      name: 'Sub-bottom horizons', short: 'Sub-bottom', files: 'Coda lines', seconds: 12,
       log: (sv) => [[0, 'info', 'Reading 12 Coda lines.'], [0.18, 'info', 'Swell and tide removed.'], [0.36, 'result', 'Seabed and H1 traced on L01 to L04.'], [0.6, 'result', 'Buried channel below H1, about 8 m deep.', sv.channel], [0.8, 'alert', 'Gas hides H2 on part of L09. Check the trace there.', sv.sbpLines[8].at(sv.sbpLines[8].len / 2)], [0.92, 'info', 'Tying the cross lines together.'], [1, 'result', 'H1 and H2 agree within 0.4 m where the lines cross.']],
     },
     mag: {
-      name: 'Magnetometer residuals', short: 'Magnetometer', files: 'Maggy lines', unit: 'lines', seconds: 10, layer: 'mag',
+      name: 'Magnetometer residuals', short: 'Magnetometer', files: 'Maggy lines', seconds: 10,
       log: (sv) => { const [p, w, u] = sv.anomalies; return [[0, 'info', `Reading ${sv.magLines.length} Maggy lines.`], [0.3, 'info', 'Daily drift and heading removed.'], [0.6, 'result', `The same anomaly on every line, up to ${p.nT} nT: likely a pipeline.`, [p.x, p.y]], [0.8, 'result', `${w.nT} nT beside a cluster of side-scan contacts: likely a wreck.`, [w.x, w.y]], [1, 'alert', `${u.nT} nT with nothing on the mosaic. It may be buried.`, [u.x, u.y]]]; },
     },
   };

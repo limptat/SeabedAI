@@ -28,6 +28,7 @@ Double-click `index.html` (or `login.html`). Everything works offline from the f
 - Point at the sub-bottom profile, or at any map: the same spot is marked on the others.
 - Slide **Contacts from** on the mosaic to keep only what AI is surer of. Zoom in, or click a contact, and the dots become boxes with their type and confidence.
 - **Map**, on an entry in the log, takes you to the place.
+- On a phone, swipe up or down over a map to scroll the page; swipe sideways or use two fingers to move the map. Expand a card and its map takes every touch.
 - Make the window narrow: the brand panel becomes a slim banner over the form, and the floor keeps drifting in it.
 
 **Prototype-only behaviour** (remove or replace for production)
@@ -136,14 +137,16 @@ The token names describe a role, so in light mode `ice` is the dark text colour 
 
 - **One bar, one board.** The project is the title. There is no navigation, because there is nowhere else to go. Its name opens the list of projects. Point at the selected one and its tick turns into **×** (*Close project*): every card goes back to its empty state. Nothing is deleted, and its processes keep running.
 - **The bar is the one AIROV and Smart GeoRisk have**: 64px, the same padding, surface, light and dark switch (Sea Blue by day) and account button. The project stands where they have their navigation. It leads by weight, not by size or an outline: pointed at or open it is a 42px box with 10px corners, and its icon tile is 32px with 8px corners. Its menu opens when a mouse points at it, in line with the left edge of that box, and closes when the mouse leaves; a click keeps it open, and touch and keyboard open it as they open the others. Its name is 15px and the line under it 12px. The same thin line stands after the logo and between the layout buttons and the light and dark switch. That line is what is running and how far it is (*Processing sub-bottom*, *9 of 12 lines*), and the outline of the icon tile fills with the same process. Both change colour with how far it is, in the system colours: `alert` red from 0 to 33%, `warn` amber from 34 to 66%, `ok` green from 67 to 100%; with nothing running the line says *Survey live* or *Idle* and how much is done. Below 1024 px the project takes a row of its own. What is chosen now and then is one click away: which mosaics show (**This project** or **All released**) and the cards in **View**; who is signed in and signing out in the account (*Demo* in the demo). Fit, reset and lock stand beside **View** as icon buttons with a tip, in the same 34px pill as the light and dark switch. The lock is offered on wide boards only (from 1130 px), where cards can be moved; under 640 px fit and reset are rows in **View**.
-- **Every card is built the same way**: its header, what it shows, and a strip with the facts about it. Nothing covers the data that can sit beside it. Expand and Hide appear when a card is pointed at (always, on touch screens).
-- **The board has no gaps** (`board.js`): 24 columns by 12 rows that fill the window. Cards swap when dropped on each other, share the edge between them when resized, and close up when one is hidden. With the keyboard, Tab to a card's **Move** button: the arrows swap it, Shift and the arrows resize it. From 680 to 1130 px of board the cards sit two and three abreast and the board scrolls; on a phone they are one column. Cards are moved on wide boards only.
+- **Every card is built the same way**: its header, what it shows, and a strip with the facts about it. Nothing covers the data that can sit beside it. Expand and Hide appear when a card is pointed at (always, on touch screens, except on the very narrowest cards, where the title needs the room: hide those from **View**). An expanded card fills the board, and nothing scrolls behind it.
+- **The board has no gaps** (`board.js`): 24 columns by 12 rows that fill the window. Cards swap when dropped on each other, share the edge between them when resized, and close up when one is hidden. With the keyboard, Tab to a card's **Move** button: the arrows swap it, Shift and the arrows resize it. When a button goes away with what it started (*Run*, *Connect vessel feed*), the focus moves to the next sensible place in the same card. A board you cleared stays clear after a reload. From 680 to 1130 px of board the cards sit two and three abreast and the board scrolls; on a phone they are one column. Cards are moved on wide boards only.
 - **Hierarchy.** The top row is what is happening on the seabed, with the mosaic the widest; the row under it is how the survey is going; the log runs down the side.
 - **Three inks, three weights.** `ice`, semibold: the project, card titles, figures, and what needs you (alerts, the running process). `foam`, medium: names, controls, results. `mist`, regular: labels, units, times and tags. Not shades of one grey made with opacity.
 - **Colour is kept for meaning.** Blue is the brand (the card icons), selected or clickable, indigo is running (on the cards; in the bar the running process goes red, amber, green with its percentage), amber is *check this*, green is a small *done*. Finished work steps back so that the one still running leads.
 - **Empty cards** say what will be there and give the one thing to do about it, over a faint sketch of what is coming. Before there is a project, **New project** is the only primary button, and its card (`is-lead`) is the only one with a coloured icon and a large title.
 - **The maps** (`map.js`) are charts drawn on a canvas from `geo.js`, so they work offline: shoal water is tinted, land is flat and quiet, and only the survey is bright. Land is Natural Earth (public domain); the shore of Sandakan Harbour is traced by hand and the depths are illustrative. Not for navigation. Colours come from `--map-*` in `src/styles.css`.
 - **AI's part is marked.** Contacts under 75% are dashed and say *Possible*; horizons carry their confidence; what AI found has the spark in the log, and what it doubts has the amber triangle.
+- **The vessel glides**: its map is drawn thirty times a second, only while it can be seen. Everything else is drawn when it changes.
+- **The log holds still while you read.** New entries come in at the top without moving what you are reading, and an open filter stays open.
 - With **reduced motion** the maps jump instead of flying, layers appear at once, and cards move without gliding.
 
 Dashboard classes: `app-bar`, `project-chip` (`project-ring`, `project-name`, `project-status`), `view-button`, `view-menu`, `board-tools`, `segmented` (`is-floating` over a map, `is-quiet` in a menu), `tick`, `board`, `card` (`card-head`, `card-body`, `card-foot`, `card-empty`), `map-tools`, `scale-bar`, `readings`, `conf-range`, `gauge`, `tiles`, `bars`, `proc`, `entry`, `layer`.
@@ -155,9 +158,11 @@ Workspace classes, ready for the next pages: `page-eyebrow`, `page-title`, `page
 
 ## Browsers and devices
 
-Checked in the three browser engines, Chromium (Chrome, Edge, Samsung Internet), WebKit (Safari, and every browser on iPhone) and Gecko (Firefox), from a 320 px phone to a 2560 px screen, upright and on its side. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
+Checked on 24 December 2026 in Chromium (Chrome, Edge, Samsung Internet) and WebKit (Safari, and every browser on iPhone), from a 320 px phone to a 2560 px screen, upright and on its side. The dashboard has not been opened in Firefox yet; it uses nothing Firefox 128 lacks. The oldest versions that work are the ones Tailwind CSS v4 supports: Chrome and Edge 111, Safari 16.4 (iPhone and iPad on iOS 16.4) and Firefox 128.
 
-- **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger.
+- **Touch screens** (`@media (pointer: coarse)`, at the end of `src/styles.css`): text fields are 16 px, so Safari doesn't zoom the page in when one is tapped, and small text links, switches and anything with the class `tap` take a finger-sized tap without looking any bigger. Sliders take the finger over 28 px. Tips show on hover and keyboard focus only, so a tap never leaves one hanging.
+- **Accessibility** is checked with axe-core on every page and menu, in both modes: no known issues. Small text keeps 4.5:1 contrast.
+- **High contrast** (Windows): ticks, switches, bars and the gauge keep their own colours, and buttons get an outline.
 - Each page's `format-detection` meta tag stops phones turning IDs and coordinates into phone links.
 
 ## Moving to Angular
@@ -185,4 +190,4 @@ Every change to the platform reaches the same places as AIROV and Smart GeoRisk:
 1. **Local folder:** `SeabedAI/platform/` and `SeabedAI/designDocs/`, side by side.
 2. **Design Docs:** rebuilt from this folder with `python3 designDocs/build/build.py`.
 3. **Artifacts on claude.ai** (in the `seabedai` folder): `platform` and `designDocs`, republished.
-4. **Git:** a `SeabedAI` repo and a `SeabedAI-DesignDocs` repo, pushed (not set up yet).
+4. **Git:** a `SeabedAI` repo and a `SeabedAI-DesignDocs` repo (`limptat` on GitHub), pushed.

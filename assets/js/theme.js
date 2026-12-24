@@ -4,12 +4,13 @@
    Load this in <head>, before the stylesheet, so a page never flashes the
    wrong mode. It sets data-color-mode on <html>; the colour tokens in
    src/styles.css follow that attribute. The choice is remembered on this
-   device and kept in step across open tabs, and it goes along to every other
-   page: the ASH website and the Design Docs of the family share it. Where they share
-   an address (one domain, or the folders on a disk) that is localStorage,
-   "ash-family.colorMode". Links carry it as well (page.html#dark), so it also
-   arrives where storage is not shared or is blocked. A link needs nothing for
-   that; for location.href = … in a script, use SeabedAI.colorMode.carry(url).
+   device and kept in step across open tabs. The Design Docs of the ASH family
+   share one choice: where they share an address (one domain, or the folders on a
+   disk) that is localStorage, "ash-family.colorMode". The ASH website opens in light
+   and keeps a choice for the visit only; its links bring it along. Every link here
+   carries the mode too (page.html#dark), so it also arrives where storage is not
+   shared or is blocked. A link needs nothing for that; for location.href = … in a
+   script, use SeabedAI.colorMode.carry(url).
 
    The four platforms keep a mode of their own, apart from the website's:
      <html data-own-mode>         a platform page: its choice is remembered for that platform only
