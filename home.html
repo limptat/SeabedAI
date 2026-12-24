@@ -16,53 +16,54 @@
 
 <body class="flex h-dvh flex-col overflow-hidden">
 
-  <!-- ▼ app-header: one bar. The logo, the project you are in, and the board's own tools. SeabedAI has no other pages, so there is no navigation. -->
+  <!-- ▼ app-header: the bar of AIROV and Smart GeoRisk. The project stands where they have their navigation: SeabedAI has no other pages. -->
   <header class="app-bar">
     <h1 class="sr-only">SeabedAI dashboard</h1>
 
     <a href="home.html" class="tap order-1 shrink-0 rounded-sm outline-offset-4 focus-visible:outline-2 focus-visible:outline-electric" aria-label="SeabedAI dashboard">
-      <img src="assets/img/seabedai-logo-reversed.svg" alt="" class="logo-for-dark h-7 w-auto" />
-      <img src="assets/img/seabedai-logo.svg" alt="" class="logo-for-light h-7 w-auto" />
+      <img src="assets/img/seabedai-logo-reversed.svg" alt="" class="logo-for-dark h-6 w-auto" />
+      <img src="assets/img/seabedai-logo.svg" alt="" class="logo-for-light h-6 w-auto" />
     </a>
-    <span class="order-1 hidden h-6 w-px bg-ice/10 lg:block" aria-hidden="true"></span>
+    <span class="order-1 hidden h-7 w-px bg-ice/12 lg:block" aria-hidden="true"></span>
 
-    <div class="order-3 flex w-full min-w-0 items-center gap-2 sm:gap-3 lg:order-2 lg:w-auto lg:flex-1">
-      <!-- ▼ app-project-switcher -->
-      <div class="relative min-w-0" data-menu data-project-menu>
-        <button type="button" class="project-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
-          <span class="text-electric max-sm:hidden light:text-sea" data-project-icon></span>
-          <span class="sr-only">Project:</span><span class="truncate" data-project-name>Select a project</span>
-          <svg class="chevron size-4 shrink-0 text-ice/50 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="menu absolute top-full left-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)]" role="menu" aria-label="Project" tabindex="-1" data-menu-panel hidden></div>
-      </div>
-      <!-- ▲ app-project-switcher -->
-      <span class="pill pill-idle shrink-0 max-sm:hidden" role="status" data-status>Idle</span>
-
-      <div class="ml-auto flex shrink-0 items-center gap-1.5">
-        <!-- ▼ app-layer-scope: which layers the maps show -->
-        <div class="segmented mr-1" role="group" aria-label="Layers on the maps">
-          <button type="button" data-scope="project" aria-pressed="false">Project</button>
-          <button type="button" data-scope="all" aria-pressed="true">All layers</button>
-        </div>
-        <!-- ▲ app-layer-scope -->
-
-        <!-- ▼ app-cards-menu: which cards are on the board -->
-        <div class="relative" data-menu data-cards-menu>
-          <button type="button" class="btn btn-ghost btn-sm max-sm:btn-icon aria-expanded:bg-ice/[0.08] aria-expanded:text-ice" data-menu-trigger aria-haspopup="menu" aria-expanded="false" aria-label="Cards">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-            <span class="max-sm:hidden">Cards</span>
-          </button>
-          <div class="menu absolute top-full right-0 z-50 mt-2 w-64" role="menu" aria-label="Cards on the board" tabindex="-1" data-menu-panel hidden></div>
-        </div>
-        <!-- ▲ app-cards-menu -->
-
-        <button type="button" class="btn btn-ghost btn-sm btn-icon hidden xl:inline-flex" data-lock aria-pressed="false"></button>
-      </div>
+    <!-- ▼ app-project-switcher: the project, and under its name what is running. The ring is the progress of that process -->
+    <div class="relative order-3 -ml-[5px] flex w-full min-w-0 lg:order-2 lg:w-auto lg:flex-1" data-menu data-project-menu>
+      <button type="button" class="project-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
+        <span class="project-ring" data-project-ring>
+          <svg viewBox="0 0 40 40" fill="none" stroke-width="3" aria-hidden="true"><path d="M20 1.5h10A8.5 8.5 0 0 1 38.5 10v20A8.5 8.5 0 0 1 30 38.5H10A8.5 8.5 0 0 1 1.5 30V10A8.5 8.5 0 0 1 10 1.5Z"/><path d="M20 1.5h10A8.5 8.5 0 0 1 38.5 10v20A8.5 8.5 0 0 1 30 38.5H10A8.5 8.5 0 0 1 1.5 30V10A8.5 8.5 0 0 1 10 1.5Z" pathLength="100" stroke-linecap="round"/></svg>
+          <span data-project-icon></span>
+        </span>
+        <span class="min-w-0">
+          <span class="project-name"><span class="sr-only">Project:</span><span class="truncate" data-project-name>Select a project</span>
+            <svg class="chevron size-4 shrink-0 text-mist transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+          <span class="project-status" data-project-status>Idle</span>
+        </span>
+      </button>
+      <div class="menu absolute top-full left-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)]" role="menu" aria-label="Project" tabindex="-1" data-menu-panel hidden></div>
+      <span class="sr-only" role="status" data-status></span>
     </div>
+    <!-- ▲ app-project-switcher -->
 
-    <div class="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-3 lg:ml-0">
-      <span class="mr-1 hidden h-6 w-px bg-ice/10 lg:block" aria-hidden="true"></span>
+    <div class="order-2 ml-auto flex shrink-0 items-center gap-2 sm:gap-3 lg:order-3 lg:ml-0">
+      <!-- ▼ app-view-menu: what the board shows. The mosaic's layers and the cards; filled by home.js -->
+      <div class="lg:relative" data-menu data-view-menu>
+        <button type="button" class="view-button" data-menu-trigger aria-haspopup="menu" aria-expanded="false">
+          <span class="contents" data-view-icon></span>
+          <span class="max-[21.5rem]:sr-only">View</span>
+          <svg class="chevron size-4 shrink-0 text-ice/50 transition-transform max-[24rem]:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu view-menu" role="menu" aria-label="View" tabindex="-1" data-menu-panel hidden></div>
+      </div>
+      <!-- ▲ app-view-menu -->
+      <!-- ▼ app-board-tools: fit, reset and lock, beside View. Icons and the lock's state from home.js. On a phone fit and reset are rows in View -->
+      <div class="board-tools" role="group" aria-label="Layout" data-board-tools>
+        <button type="button" data-board-fit aria-label="Fit to screen" data-tip="Fit to screen" data-tip-center></button>
+        <button type="button" data-board-reset aria-label="Reset layout" data-tip="Reset layout" data-tip-center></button>
+        <button type="button" data-lock aria-label="Lock layout" data-tip="Lock layout" data-tip-center></button>
+      </div>
+      <!-- ▲ app-board-tools -->
+      <span class="mx-1 hidden h-7 w-px bg-ice/12 sm:block" aria-hidden="true"></span>
       <div class="mode-switch mode-switch-compact" role="group" aria-label="Colour mode">
         <button type="button" data-set-mode="light" aria-pressed="false" aria-label="Light mode" data-tip="Light mode">
           <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -80,6 +81,7 @@
 
   <!-- ▼ app-board: the cards, placed by board.js and filled by home.js -->
   <main class="board-scroll scroll-thin" data-board-scroll>
+    <p class="board-none" data-board-none hidden>No cards on the board. Choose them in View.</p>
     <div class="board" data-board></div>
   </main>
   <!-- ▲ app-board -->

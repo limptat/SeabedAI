@@ -346,16 +346,8 @@
   .menu-row:is(:hover, :focus-within) .menu-tick { opacity: 0; }
   @media (hover: none) { .menu-act { opacity: 1; } .menu-row .menu-tick { opacity: 1; margin-right: 2rem; } }
 
-  /* Account menu. The demo's Switch role list always shows every role in full, never in a scrolling box.
-     One column while the window is tall enough; in a shorter window the list goes into two columns
-     (and the menu widens) so it still fits. Each role group stays whole in its column. Only in a window
-     too short even for that does the whole menu scroll, so nothing is ever out of reach. */
+  /* Account menu. In a window too short for it, the menu scrolls, so nothing is ever out of reach. */
   .account-menu { @apply w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain; scrollbar-width: thin; }
-  .role-group { break-inside: avoid; }
-  @media (min-width: 40rem) and (max-height: 52rem) {
-    .account-menu { @apply w-[35rem]; }
-    .role-list { @apply columns-2 gap-x-1; }
-  }
 
   /* Dialogs */
   .dialog {
@@ -580,20 +572,54 @@
      mist  regular    labels, units, times, tags
    Colour is kept for meaning: blue = the brand (card icons), selected or clickable, indigo = running, amber = check this, green = a small done. */
 @layer components {
-  .app-bar {
-    @apply relative z-40 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2.5 border-b border-ice/[0.07] bg-abyss px-3 py-2.5 light:border-ice/10 light:bg-trench lg:h-16 lg:flex-nowrap lg:py-0 lg:pr-4 lg:pl-5;
-  }
-  /* The project you are in is the title of the page */
+  /* The header of AIROV and Smart GeoRisk: same height, padding, surface and line. Below 1024px the project takes a row of its own */
+  .app-bar { @apply relative z-40 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-ice/[0.07] bg-abyss px-4 py-2 light:border-ice/10 lg:h-16 lg:flex-nowrap lg:px-6 lg:py-0; }
+  /* The project you are in is the title of the page: its name, and under it what is running and how far it is. No outline:
+     it leads by weight. Pointed at or open, it is a 42px box with 10px corners; its icon tile is 32px with 8px corners, 5px inside it. */
   .project-chip {
-    @apply flex h-10 max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-ice/[0.14] bg-ice/[0.03] px-3.5 text-base font-[650] tracking-[-0.005em] text-ice transition-colors outline-offset-2
-           hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric aria-expanded:bg-ice/[0.08] light:border-ice/20 lg:max-w-80;
+    @apply flex h-[42px] max-w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[10px] pr-2.5 pl-[5px] text-left text-ice transition-colors outline-offset-[-2px]
+           hover:bg-ice/[0.05] focus-visible:outline-2 focus-visible:outline-electric aria-expanded:bg-ice/[0.07] lg:max-w-[26rem];
   }
-  .project-chip.is-unset { @apply font-semibold text-foam; }
-  @media (width < 40rem) { .project-chip { @apply gap-1.5 px-3 text-[15px]; } }
-  /* The tools of the bar stay a step behind the project: second ink, and no second block of blue */
-  .app-bar .btn-ghost, .app-bar .user-chip .person { @apply font-medium text-foam hover:text-ice; }
-  .app-bar .mode-switch > button { @apply text-mist aria-pressed:text-ice light:aria-pressed:bg-ice/10 light:aria-pressed:text-ice; }
-  .project-chip[aria-expanded="true"] .chevron { @apply rotate-180; }
+  .project-name { @apply flex items-center gap-1.5 text-[15px] leading-[1.25] font-[650] tracking-[-0.01em]; }
+  .project-chip.is-unset .project-name { @apply font-semibold text-foam; }
+  .project-status { @apply mt-px block truncate text-xs leading-[1.3] text-mist tabular-nums; }
+  .project-status > b { @apply mr-0.5 font-medium text-foam; }
+  .project-status > b[data-tone="alert"] { @apply text-alert; }
+  .project-status > b[data-tone="warn"] { @apply text-warn; }
+  .project-status > b[data-tone="ok"] { @apply text-ok; }
+  /* The ring is the process that is running. It and the words beside it go red, amber, green with how far it is (toneAt in home.js);
+     the ring is a graphic, so it takes the brighter mark colours. With nothing running it is a quiet tile. */
+  .project-ring { @apply relative grid size-8 shrink-0 place-items-center rounded-lg bg-ice/[0.06] text-electric light:text-sea; }
+  .project-ring > svg { @apply absolute inset-0 hidden; }
+  .project-ring[data-tone="alert"] { --ring: var(--color-alert-mark); } .project-ring[data-tone="warn"] { --ring: var(--color-warn-mark); } .project-ring[data-tone="ok"] { --ring: var(--color-ok-mark); }
+  .project-ring > svg path { stroke: color-mix(in srgb, var(--ring, transparent) 22%, transparent); transition: stroke 0.3s; }
+  .project-ring > svg path + path { stroke: var(--ring, transparent); stroke-dasharray: var(--done, 0) 100; }
+  .project-ring.is-running { @apply bg-transparent; }
+  .project-ring.is-running > svg { @apply block; }
+  .app-bar [aria-expanded="true"] > .chevron, .project-chip[aria-expanded="true"] .chevron { @apply rotate-180; }
+
+  /* View: one menu for what the board shows. On a phone it takes the width of the screen; below 1024px it lines up with the bar, not the button. */
+  .view-menu {
+    @apply absolute top-14 right-4 left-4 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain sm:left-auto sm:w-[27.5rem] lg:top-full lg:right-0 lg:mt-2;
+    scrollbar-width: thin;
+  }
+  /* View: the account button's pill, so the right of the bar is one family (34px) */
+  .view-button {
+    @apply flex h-[34px] cursor-pointer items-center gap-2 rounded-full border border-ice/[0.08] bg-ice/[0.03] px-3 text-sm font-medium transition-colors outline-offset-2
+           hover:border-ice/15 hover:bg-ice/[0.06] focus-visible:outline-2 focus-visible:outline-electric
+           aria-expanded:border-ice/15 aria-expanded:bg-ice/[0.06]
+           light:border-ice/12 light:bg-trench light:hover:border-ice/20 light:aria-expanded:border-ice/20;
+  }
+
+  /* Fit, reset and lock beside View: icon buttons in the light and dark switch's pill (34px). A locked board lights the lock.
+     The lock shows where cards can be moved (board.js: 1130px, 'wide'). */
+  .board-tools { @apply hidden shrink-0 items-center gap-0.5 rounded-full border border-ice/[0.08] bg-ice/[0.03] p-0.5 sm:inline-flex light:border-ice/12 light:bg-trench; }
+  .board-tools > button {
+    @apply grid size-7 cursor-pointer place-items-center rounded-full text-ice/55 transition-colors outline-offset-1
+           hover:bg-ice/[0.06] hover:text-ice focus-visible:outline-2 focus-visible:outline-electric light:text-ice/65 light:hover:text-ice;
+  }
+  .board-tools > button.is-on { @apply bg-ice/10 text-ice light:bg-sea light:text-white; }
+  .board-tools > [data-lock] { @apply max-[1130px]:hidden; }
 
   .segmented { @apply inline-flex h-8 shrink-0 items-center rounded-full border border-ice/10 bg-ice/[0.03] p-0.5 light:border-ice/15 light:bg-abyss; }
   .segmented > button {
@@ -601,14 +627,19 @@
            hover:text-ice focus-visible:outline-2 focus-visible:outline-electric aria-pressed:bg-sea aria-pressed:font-semibold aria-pressed:text-white
            disabled:cursor-not-allowed disabled:text-ice/30 light:disabled:text-ice/40;
   }
+  /* In a menu: squarer, like the rows around it. The chosen side is Sea Blue here too. Its buttons are role="menuitemradio" */
+  .segmented.is-quiet { @apply h-9 rounded-[10px] border-transparent bg-ice/[0.07] p-[3px] light:bg-ice/[0.07]; }
+  .segmented.is-quiet > button { @apply inline-flex items-center gap-1.5 rounded-[7px] aria-checked:bg-sea aria-checked:font-semibold aria-checked:text-white; }
   .segmented.is-floating { @apply border-transparent bg-[var(--map-ground)] backdrop-blur-sm light:bg-[var(--map-ground)] light:shadow-sm light:shadow-shade/20; }
 
   .tick { @apply grid size-4 shrink-0 place-items-center rounded-[5px] border border-ice/25 text-transparent transition-colors light:border-ice/35; }
   .tick.is-on { @apply border-sea bg-sea text-white; }
 
   /* The board fills the window under the bar */
-  .board-scroll { @apply min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 outline-none; scrollbar-gutter: auto; }
+  .board-scroll { @apply relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto p-3 outline-none; scrollbar-gutter: auto; }
   .board { @apply relative; }
+  .board-none { @apply absolute inset-0 grid place-items-center px-6 text-center text-sm text-mist; }
+  .board-none[hidden] { display: none; }
   .board-ghost {
     @apply absolute top-0 left-0 z-0 rounded-2xl border-2 border-dashed border-electric/60 bg-electric/[0.06] light:border-sea/50 light:bg-sea/[0.06];
     transition: transform 0.22s ease-out, width 0.22s ease-out, height 0.22s ease-out;

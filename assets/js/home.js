@@ -3,7 +3,7 @@
 
      no project  →  choose or create a project  →  run a process  →  its log fills, and its layer lands on the cards
 
-   Signing in opens the board with no project, as a first visit does. A demo seat opens the sample project, already under way.
+   Signing in opens the board with no project, as a first visit does. The demo opens the sample project, already under way.
 
    Angular mapping
      DashboardPage            the board and the store below as signals
@@ -14,7 +14,7 @@
    ────────────────────────────────────────────────────────────────────────── */
 (() => {
   const S = window.SeabedAI;
-  const { session, notice, ROLES, ROLE_LABEL, icon, esc, initMenu, toast, colorMode, Board, Chart, link, SURVEYS, WORKFLOWS, TOTALS, echogram, SONAR, PROFILE } = S;
+  const { session, notice, icon, esc, initMenu, toast, colorMode, Board, Chart, link, SURVEYS, WORKFLOWS, TOTALS, echogram, SONAR, PROFILE } = S;
   const { toXY, toLL, noise, clamp, depthAt, ink, reduced } = S.geoTools;
 
   // Not signed in: back to the login page
@@ -23,7 +23,7 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const num = (v) => v.toLocaleString('en-GB');
-  // The layout is kept on the device; a demo seat keeps it for the tab only
+  // The layout is kept on the device; the demo keeps it for the tab only
   const area = me.demo ? 'sessionStorage' : 'localStorage';
   const store = { get(k) { try { return JSON.parse(window[area].getItem(k)); } catch { return null; } }, set(k, v) { try { window[area].setItem(k, JSON.stringify(v)); } catch {} } };
   const LAYOUT_KEY = 'seabedai.dashboard';
@@ -49,10 +49,11 @@
   const db = { projects: [sample, blank], current: me.demo ? 'sandakan' : null, scope: me.demo ? 'project' : 'all', off: new Set(), opacity: 85, minConf: 30, logRun: 'all', logType: 'all', follow: true, line: 1, sbpView: 'profile' };
   const picked = () => db.projects.find((p) => p.id === db.current) || null;            // the project named in the bar
   const cur = () => { const p = picked(); return p?.blank ? null : p; };                // the project the cards draw: none while it has no files
+  const howFar = (prj, r) => { const n = TOTALS(SURVEYS[prj.survey])[r.kind]; return r.kind === 'pos' ? `${Math.floor(r.p * 100)}%` : `${Math.floor(r.p * n)} of ${n} lines`; };   // the same words in the bar and on the progress card
   const runOf = (prj, kind) => prj?.runs.find((r) => r.kind === kind);
   const has = (prj, kind) => { const r = runOf(prj, kind); return !!r && (r.state === 'done' || (kind === 'sbp' && r.p > 0.08)); };
 
-  // The layers a card can draw. Released mosaics are there for everyone under "All layers"; the rest stays with its project.
+  // The layers a card can draw. Released mosaics are there for everyone under "All released"; the rest stays with its project.
   const PUBLISHED = { id: 'pub-sss', kind: 'sss', survey: 'a', name: 'Subsea survey', from: 'Sandakan Harbour', released: true, when: '22 Dec 14:14' };
   function layers(kind) {
     const prj = cur(), out = [];
@@ -314,11 +315,11 @@
   /* ── Processing progress ── */
   function progress() {
     const prj = cur(), el = part('prog', 'fill'), any = prj?.runs.length; empty('prog', { on: !any, title: picked() ? 'Nothing processed yet' : 'No project open', text: prj ? 'Run a process and follow it here.' : 'The progress of a project shows here.' }); el.hidden = !any; if (!any) return;
-    const total = TOTALS(SURVEYS[prj.survey]), done = prj.runs.filter((r) => r.state === 'done').length, all = ORDER.reduce((a, k) => a + (runOf(prj, k)?.p || 0), 0) / ORDER.length, busy = prj.runs.find((r) => r.state === 'running');
+    const done = prj.runs.filter((r) => r.state === 'done').length, all = ORDER.reduce((a, k) => a + (runOf(prj, k)?.p || 0), 0) / ORDER.length, busy = prj.runs.find((r) => r.state === 'running');
     const left = busy ? Math.max(1, Math.round((1 - busy.p) * WORKFLOWS[busy.kind].seconds * (busy.slow || 1))) : 0, tail = busy ? (left > 60 ? `About ${Math.round(left / 60)} min left` : `About ${Math.ceil(left / 5) * 5} s left`) : done === 4 ? 'Everything is processed' : `${4 - done} still to run`;
     if (!el.children.length) el.innerHTML = `<div><p class="big-figure"><span data-all></span><span class="big-unit">%</span></p><p class="big-note" data-tail></p></div><ul class="bars">${ORDER.map((k) => `<li data-bar="${k}"><p><span>${WORKFLOWS[k].short}</span><span class="bar-value"></span></p><div class="progress"><span></span></div></li>`).join('')}</ul>`;
     $('[data-all]', el).textContent = Math.floor(all * 100); $('[data-tail]', el).textContent = tail;
-    ORDER.forEach((k) => { const r = runOf(prj, k), li = $(`[data-bar="${k}"]`, el), p = r?.p || 0, bar = $('.progress', li); $('.bar-value', li).textContent = !r ? 'Not run' : r.state === 'queued' ? 'Waiting' : k === 'pos' ? `${Math.floor(p * 100)}%` : `${Math.floor(p * total[k])} of ${total[k]} lines`; $('span', bar).style.width = `${p * 100}%`; if (r?.state === 'done') bar.dataset.tone = 'done'; else delete bar.dataset.tone; li.classList.toggle('is-idle', !r); li.classList.toggle('is-busy', r?.state === 'running'); });
+    ORDER.forEach((k) => { const r = runOf(prj, k), li = $(`[data-bar="${k}"]`, el), p = r?.p || 0, bar = $('.progress', li); $('.bar-value', li).textContent = !r ? 'Not run' : r.state === 'queued' ? 'Waiting' : howFar(prj, r); $('span', bar).style.width = `${p * 100}%`; if (r?.state === 'done') bar.dataset.tone = 'done'; else delete bar.dataset.tone; li.classList.toggle('is-idle', !r); li.classList.toggle('is-busy', r?.state === 'running'); });
   }
 
   /* ── Processes ── */
@@ -363,13 +364,23 @@
 
   /* ══ Header ══════════════════════════════════════════════════════════════ */
   function header() {
-    const prj = picked(), busy = prj?.runs.find((r) => r.state === 'running'), chip = $('[data-project-menu] [data-menu-trigger]'), st = $('[data-status]');
-    $('[data-project-name]').textContent = prj ? prj.name : 'Select a project'; $('[data-project-icon]').innerHTML = icon('map-pinned', 'size-[18px]'); chip.classList.toggle('is-unset', !prj);
-    const [tone, text] = busy ? ['info', 'Processing'] : prj?.live ? ['live', 'Survey live'] : ['idle', 'Idle'], html = `${tone === 'idle' ? '' : '<span class="live-dot"></span>'}${text}`; st.className = `pill pill-${tone} shrink-0 max-sm:hidden`; if (st.dataset.html !== html) { st.dataset.html = html; st.innerHTML = html; }
-    document.querySelectorAll('[data-scope]').forEach((b) => { const own = b.dataset.scope === 'project'; b.setAttribute('aria-pressed', String(b.dataset.scope === db.scope && !(own && !prj))); b.disabled = own && !prj; b.dataset.tip = own ? 'Only this project' : 'Everything released'; });
+    const prj = picked();
+    $('[data-project-name]').textContent = prj ? prj.name : 'Select a project'; $('[data-project-icon]').innerHTML = icon('map-pinned', 'size-[14px]'); $('[data-project-menu] [data-menu-trigger]').classList.toggle('is-unset', !prj);
+    projectStatus(); if (viewOpen()) viewItems();
     document.title = `${prj ? prj.name : 'Dashboard'} · SeabedAI`;
   }
-  const projectMenu = initMenu($('[data-project-menu]'), { onOpen() {
+  // Under the project's name: what is running and how far it is, or how much is done. The ring is the same process.
+  // Both take their colour from how far it is, in the system colours: red to 33%, amber to 66%, green from 67%.
+  const toneAt = (p) => { const pct = Math.floor(p * 100); return pct < 34 ? 'alert' : pct < 67 ? 'warn' : 'ok'; };
+  function projectStatus() {
+    const prj = picked(), busy = prj?.runs.find((r) => r.state === 'running'), done = prj ? `${prj.runs.filter((r) => r.state === 'done').length} of 4 processed` : '';
+    const [tone, state, detail] = busy ? [toneAt(busy.p), `Processing ${WORKFLOWS[busy.kind].short.toLowerCase()}`, howFar(prj, busy)] : prj?.live ? ['ok', 'Survey live', done] : ['', 'Idle', prj?.blank ? 'No survey files' : done];
+    const el = $('[data-project-status]'), html = `<b data-tone="${tone}">${state}</b> ${detail}`, ring = $('[data-project-ring]'), said = $('[data-status]');
+    if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+    ring.classList.toggle('is-running', !!busy); ring.dataset.tone = busy ? tone : ''; ring.style.setProperty('--done', busy ? Math.max(1, busy.p * 100).toFixed(1) : 0);
+    if (said.textContent !== state) said.textContent = state;   // read out when the state changes, not at every line
+  }
+  const projectMenu = initMenu($('[data-project-menu]'), { hover: true, onOpen() {
     // The selected project carries its own way out: point at it and its tick turns into ×
     const item = (p) => {
       const n = p.runs.filter((r) => r.state === 'done').length, on = p.id === db.current;
@@ -378,39 +389,47 @@
     };
     $('[data-project-menu] [data-menu-panel]').innerHTML = `<div class="p-1.5"><p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Projects</p>${db.projects.map(item).join('')}</div><div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5"><button type="button" role="menuitem" class="menu-item" data-new>${icon('map-pin-plus', 'size-4 shrink-0 text-ice/50')}New project</button></div>`;
   } });
-  const cardsMenu = initMenu($('[data-cards-menu]'), { onOpen: cardItems });
-  function cardItems() {
-    const f = document.activeElement?.dataset?.toggle;
-    $('[data-cards-menu] [data-menu-panel]').innerHTML = `<div class="p-1.5">${CARD_ORDER.map((id) => { const on = board.shown.has(id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on}" class="menu-item py-1.5" data-toggle="${id}"><span class="tick${on ? ' is-on' : ''}">${icon('check', 'size-3', 3)}</span><span class="flex-1">${CARDS[id].title}</span>${icon(CARDS[id].icon, 'size-4 text-electric light:text-sea')}</button>`; }).join('')}</div><div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5"><button type="button" role="menuitem" class="menu-item py-1.5" data-board-fit>${icon('maximize', 'size-4 text-ice/50')}Fit to screen</button><button type="button" role="menuitem" class="menu-item py-1.5" data-board-reset>${icon('rotate-ccw', 'size-4 text-ice/50')}Reset layout</button></div>`;
-    if (f) $(`[data-toggle="${f}"]`)?.focus();
+  // View: what the board shows, in one menu. It stays open while you choose. Fit, reset and lock stand beside it; a phone has no room for them, so there they are rows here
+  const tools = $('[data-board-tools]');
+  const viewMenu = initMenu($('[data-view-menu]'), { onOpen: viewItems });
+  function viewOpen() { return !$('[data-view-menu] [data-menu-panel]').hidden; }
+  function viewItems() {
+    const f = document.activeElement?.dataset, back = f?.toggleAll !== undefined ? '[data-toggle-all]' : f?.toggle ? `[data-toggle="${f.toggle}"]` : f?.scope ? `[data-scope="${f.scope}"]` : '', panel = $('[data-view-menu] [data-menu-panel]'), prj = picked();
+    const scope = (id, label) => `<button type="button" role="menuitemradio" aria-checked="${id === db.scope && !(id === 'project' && !prj)}" data-scope="${id}"${id === 'project' && !prj ? ' disabled' : ''}>${label}</button>`;
+    const row = (id) => { const on = board.shown.has(id); return `<button type="button" role="menuitemcheckbox" aria-checked="${on}" class="menu-item" data-toggle="${id}">${icon(CARDS[id].icon, 'size-4 shrink-0 text-electric light:text-sea')}<span class="min-w-0 flex-1 truncate">${CARDS[id].title}</span><span class="tick${on ? ' is-on' : ''}">${icon('check', 'size-3', 3)}</span></button>`; };
+    const n = board.shown.size, all = n === CARD_ORDER.length, some = n > 0 && !all;   // some: the tick is a dash, and pressing it selects the rest
+    panel.innerHTML = `<div class="flex items-center justify-between gap-3 py-2.5 pr-2.5 pl-4"><p class="text-sm font-semibold" id="view-layers">Mosaic layers</p><div class="segmented is-quiet" role="group" aria-labelledby="view-layers">${scope('project', 'This project')}${scope('all', 'All released')}</div></div>
+      <div class="h-px bg-ice/[0.08]" role="separator"></div>
+      <div class="p-1.5" role="group" aria-labelledby="view-cards"><div class="flex items-center justify-between"><p class="flex items-baseline gap-2 pl-2.5 text-sm font-semibold"><span id="view-cards">Cards</span><span class="text-[13px] font-normal text-mist tabular-nums">${n} of ${CARD_ORDER.length}</span></p><button type="button" role="menuitemcheckbox" aria-checked="${some ? 'mixed' : all}" class="menu-item w-auto" data-toggle-all>Select all<span class="tick${n ? ' is-on' : ''}">${icon(some ? 'minus' : 'check', 'size-3', 3)}</span></button></div><div class="grid gap-x-4 sm:grid-cols-2">${CARD_ORDER.map(row).join('')}</div></div>
+      ${tools.getClientRects().length ? '' : `<div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5"><button type="button" role="menuitem" class="menu-item" data-board-fit>${icon('maximize', 'size-4 text-ice/50')}Fit to screen</button><button type="button" role="menuitem" class="menu-item" data-board-reset>${icon('rotate-ccw', 'size-4 text-ice/50')}Reset layout</button></div>`}`;
+    if (back) $(back, panel)?.focus({ preventScroll: true });
   }
 
   (function userMenu() {
-    const role = me.demo ? ROLES[me.role] : null, name = me.demo ? ROLE_LABEL[me.role] : me.user || 'Account', el = $('[data-user-menu]'), initials = name.replace(/[^\p{L}\p{N} ._-]/gu, '').split(/[ ._-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'S', two = initials.length > 1 ? initials : name.slice(0, 2).toUpperCase();
-    const face = (cls) => `<span class="grid ${cls} shrink-0 place-items-center rounded-full bg-sea text-white" aria-hidden="true">${role ? icon(role.icon, 'size-4') : `<span class="text-[11px] font-semibold">${esc(two)}</span>`}</span>`;
-    el.innerHTML = `<button type="button" class="user-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">${face('size-7')}<span class="person hidden max-w-40 truncate text-sm font-medium sm:block">${esc(name)}</span><span class="sr-only sm:hidden">Account menu</span>${icon('chevron-down', 'chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block')}</button>
+    const name = me.demo ? 'Demo user' : me.user || 'Account', el = $('[data-user-menu]'), initials = name.replace(/[^\p{L}\p{N} ._-]/gu, '').split(/[ ._-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || 'S', two = initials.length > 1 ? initials : name.slice(0, 2).toUpperCase();
+    const face = (cls) => `<span class="grid ${cls} shrink-0 place-items-center rounded-full bg-sea text-white" aria-hidden="true"><span class="text-[11px] font-semibold">${esc(two)}</span></span>`;
+    el.innerHTML = `<button type="button" class="user-chip" data-menu-trigger aria-haspopup="menu" aria-expanded="false">${face('size-7')}<span class="person hidden max-w-40 truncate text-sm font-medium sm:block">${me.demo ? 'Demo' : esc(name)}</span><span class="sr-only sm:hidden">Account menu</span>${icon('chevron-down', 'chevron hidden size-4 shrink-0 text-ice/50 transition-transform sm:block')}</button>
       <div class="menu account-menu absolute top-full right-0 z-50 mt-2" role="menu" aria-label="Account" tabindex="-1" data-menu-panel hidden>
-        <div class="flex items-center gap-3 px-4 py-3.5">${face('size-9')}<div class="min-w-0"><p class="person truncate text-sm font-semibold">${esc(name)}</p><p class="text-xs text-ice/55">${role ? 'Demo seat. Nothing you change is kept.' : 'Signed in'}</p></div></div>
-        ${role ? `<div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5" role="group" aria-label="Switch seat"><p class="px-2.5 pt-1.5 pb-1 text-xs font-medium text-ice/55">Switch seat</p>${Object.entries(ROLES).map(([k, r]) => `<button type="button" role="menuitemradio" aria-checked="${k === me.role}" class="menu-item" data-seat="${k}">${icon(r.icon, 'size-4 text-ice/50')}<span class="flex-1">${r.label}</span>${k === me.role ? icon('check', 'size-4 text-electric light:text-sea') : ''}</button>`).join('')}</div>` : ''}
+        <div class="flex items-center gap-3 px-4 py-3.5">${face('size-9')}<div class="min-w-0"><p class="person truncate text-sm font-semibold">${esc(name)}</p><p class="text-xs text-ice/55">${me.demo ? 'Nothing you change is kept.' : 'Signed in'}</p></div></div>
         <div class="h-px bg-ice/[0.08]" role="separator"></div><div class="p-1.5"><button type="button" role="menuitem" class="menu-item" data-sign-out>${icon('log-out', 'size-4 text-ice/50')}Sign out</button></div>
       </div>`;
     initMenu(el);
-    el.addEventListener('click', (e) => { const seat = e.target.closest('[data-seat]'); if (seat) { session.set({ role: seat.dataset.seat, demo: true }); location.reload(); } if (e.target.closest('[data-sign-out]')) { session.clear(); notice.leave(me.demo ? 'You left the demo.' : 'You’re signed out.'); location.href = colorMode.carry('login.html'); } });
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-sign-out]')) { session.clear(); notice.leave(me.demo ? 'You left the demo.' : 'You’re signed out.'); location.href = colorMode.carry('login.html'); } });
   })();
 
   /* ══ The board ═══════════════════════════════════════════════════════════ */
   const saved = store.get(LAYOUT_KEY);
-  const board = new Board(root, { cards: CARDS, order: CARD_ORDER, saved, onChange: (s) => { store.set(LAYOUT_KEY, s); lockButton(); if (!$('[data-cards-menu] [data-menu-panel]').hidden) cardItems(); } });
-  const lockBtn = $('[data-lock]');
-  function lockButton() { const on = board.locked, label = on ? 'Unlock layout' : 'Lock layout'; lockBtn.innerHTML = icon(on ? 'lock' : 'lock-open'); lockBtn.setAttribute('aria-pressed', String(on)); lockBtn.setAttribute('aria-label', label); lockBtn.dataset.tip = label; }
-  lockBtn.addEventListener('click', () => { board.setLocked(!board.locked); toast(board.locked ? 'Layout locked. Cards stay where they are.' : 'Layout unlocked. Drag a card by its header.'); });
+  const board = new Board(root, { cards: CARDS, order: CARD_ORDER, saved, onChange: (s) => { store.set(LAYOUT_KEY, s); $('[data-board-none]').hidden = s.items.length > 0; lockMark(); if (viewOpen()) viewItems(); } });
+  $('[data-view-icon]').innerHTML = icon('settings-2', 'size-4 text-foam');
+  $('[data-board-fit]', tools).innerHTML = icon('maximize'); $('[data-board-reset]', tools).innerHTML = icon('rotate-ccw');
+  function lockMark() { const b = $('[data-lock]', tools), label = board.locked ? 'Unlock layout' : 'Lock layout'; b.innerHTML = icon(board.locked ? 'lock' : 'lock-open'); b.classList.toggle('is-on', board.locked); b.dataset.tip = label; b.setAttribute('aria-label', label); }
   board.onOpen = (id) => { Object.entries(CARDS).forEach(([k, c]) => { const b = $('[data-expand]', c.el), on = k === id; b.innerHTML = icon(on ? 'minimize-2' : 'maximize-2'); b.dataset.tip = on ? 'Back to the board' : 'Expand'; b.setAttribute('aria-label', on ? 'Back to the board' : `Expand ${c.title}`); c.el.inert = !!id && !on; }); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && board.open && !document.querySelector('dialog[open]')) { const id = board.open; board.expand(null); $('[data-expand]', card(id)).focus(); } });
 
   /* ══ Commands ════════════════════════════════════════════════════════════ */
   function aim(animate = true) { for (const id of ['sss', 'sbp', 'mag', 'vessel']) charts[id].fit(home(id), { animate }); if (cur()?.live && db.follow) charts.vessel.goTo({ ...where(), s: 62 }, { animate }); }
   function openProject(id) {
-    db.current = id || null; db.scope = 'project';   // closed: nothing to show, so every card is empty until All layers or a project is picked
+    db.current = id || null; db.scope = 'project';   // closed: nothing to show, so every card is empty until All released or a project is picked
     db.logRun = 'all'; db.logType = 'all'; db.follow = true; $('[data-follow]').setAttribute('aria-pressed', 'true'); Object.assign(sail, { s: 1.35, lane: 3, dir: 1 }); newest = 0; hot = null;
     part('sss', 'foot').dataset.key = ''; part('prog', 'fill').innerHTML = ''; refresh(); aim(); if (id) for (const k of ['sss', 'sbp', 'mag']) if (has(cur(), k)) revealLayer(k);
   }
@@ -439,10 +458,12 @@
     else if ((b = t('[data-eye]'))) { const id = b.dataset.eye; db.off.has(id) ? db.off.delete(id) : db.off.add(id); refresh(); }
     else if (t('[data-connect]')) { const prj = cur(); prj.live = true; refresh(); setFollow(true); toast('Vessel feed connected.', { tone: 'success' }); }
     else if ((b = t('[data-expand]'))) board.expand(b.closest('.card').dataset.card);
-    else if ((b = t('[data-hide]'))) { const id = b.closest('.card').dataset.card; board.hide(id); toast(`${CARDS[id].title} is hidden. Bring it back from Cards.`); $('[data-cards-menu] [data-menu-trigger]').focus({ preventScroll: true }); }
-    else if ((b = t('[data-toggle]'))) { const id = b.dataset.toggle; board.shown.has(id) ? board.hide(id) : board.show(id); cardItems(); }
-    else if (t('[data-board-fit]')) { cardsMenu.close({ restoreFocus: true }); board.fit(); }
-    else if (t('[data-board-reset]')) { cardsMenu.close({ restoreFocus: true }); board.reset(); toast('Layout reset.'); }
+    else if ((b = t('[data-hide]'))) { const id = b.closest('.card').dataset.card; board.hide(id); toast(`${CARDS[id].title} is hidden. Bring it back from View.`); $('[data-view-menu] [data-menu-trigger]').focus({ preventScroll: true }); }
+    else if (t('[data-toggle-all]')) { board.shown.size === CARD_ORDER.length ? board.hideAll() : board.showAll(); if (viewOpen()) viewItems(); }
+    else if ((b = t('[data-toggle]'))) { const id = b.dataset.toggle; board.shown.has(id) ? board.hide(id) : board.show(id); if (viewOpen()) viewItems(); }
+    else if (t('[data-lock]')) { board.setLocked(!board.locked); toast(board.locked ? 'Layout locked. Cards stay where they are.' : 'Layout unlocked. Drag a card by its header.'); }
+    else if (t('[data-board-fit]')) { viewMenu.close({ restoreFocus: !tools.contains(e.target) }); board.fit(); }
+    else if (t('[data-board-reset]')) { viewMenu.close({ restoreFocus: !tools.contains(e.target) }); board.reset(); toast('Layout reset.'); }
     else if ((b = t('[data-scope]')) && b.dataset.scope !== db.scope) { db.scope = b.dataset.scope; refresh(); charts.sss.fit(home('sss')); }
   });
   document.addEventListener('input', (e) => {
@@ -469,7 +490,7 @@
   let last = performance.now();
   setInterval(() => {   // ten times a second: the vessel, and the process that runs
     const now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now; if (document.hidden) return;
-    for (const prj of db.projects) { const r = prj.runs.find((x) => x.state === 'running'); if (!r) continue; const before = prj.runs.reduce((a, x) => a + x.entries.length, 0), ready = Math.floor(r.p * 12); r.p = Math.min(1, r.p + dt / (WORKFLOWS[r.kind].seconds * (r.slow || 1))); pushEntries(prj, r); if (r.p >= 1) { finish(prj, r); continue; } if (prj !== cur()) continue; progress(); processes(); const fresh = prj.runs.reduce((a, x) => a + x.entries.length, 0) !== before; if (fresh) log(); if (r.kind === 'sbp' && Math.floor(r.p * 12) !== ready) { maps(); layerList(); } else if (r.kind !== 'pos' && !has(prj, r.kind)) { const b = $('.card-empty-busy', card(r.kind)); if (b) b.lastChild.textContent = `Running, ${Math.round(r.p * 100)}%`; } }
+    for (const prj of db.projects) { const r = prj.runs.find((x) => x.state === 'running'); if (!r) continue; const before = prj.runs.reduce((a, x) => a + x.entries.length, 0), ready = Math.floor(r.p * 12); r.p = Math.min(1, r.p + dt / (WORKFLOWS[r.kind].seconds * (r.slow || 1))); pushEntries(prj, r); if (r.p >= 1) { finish(prj, r); continue; } if (prj !== cur()) continue; projectStatus(); progress(); processes(); const fresh = prj.runs.reduce((a, x) => a + x.entries.length, 0) !== before; if (fresh) log(); if (r.kind === 'sbp' && Math.floor(r.p * 12) !== ready) { maps(); layerList(); } else if (r.kind !== 'pos' && !has(prj, r.kind)) { const b = $('.card-empty-busy', card(r.kind)); if (b) b.lastChild.textContent = `Running, ${Math.round(r.p * 100)}%`; } }
     const prj = cur(); if (!prj?.live) return; const sv = SURVEYS[prj.survey], l = sv.lanes[sail.lane]; sail.sog = 4.2 + (noise(now / 9000, 3) - 0.5) * 0.5; sail.drift = (noise(now / 7000, 12) - 0.5) * 0.006;
     sail.s += sail.dir * sail.sog * 0.000514 * dt * 5;                                             // five times real speed, so the movement shows
     if (sail.s > l.to || sail.s < l.from) { sail.dir *= -1; sail.lane = (sail.lane + 1) % sv.magLines.length; sail.s = clamp(sail.s, sv.lanes[sail.lane].from, sv.lanes[sail.lane].to); }
@@ -477,6 +498,6 @@
   }, 100);
   setInterval(() => { const prj = cur(); if (document.hidden || !prj?.live) return; prj.age = (prj.age + 1) % 3; if (!prj.age) { gnss.hdop = clamp(gnss.hdop + (noise(Date.now() / 5000, 44) - 0.5) * 0.14, 0.6, 0.98); gnss.sats = 18 + Math.round(noise(Date.now() / 20000, 8) * 4); gnss.hist.push(gnss.hdop); gnss.hist.shift(); } positioning(); readings(); }, 1000);
 
-  lockButton(); refresh(); aim(false); if (cur()) for (const k of ['sss', 'sbp', 'mag']) revealLayer(k); else revealLayer('sss');
+  lockMark(); refresh(); aim(false); if (cur()) for (const k of ['sss', 'sbp', 'mag']) revealLayer(k); else revealLayer('sss');
   document.documentElement.classList.add('is-ready');
 })();

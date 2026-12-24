@@ -6,7 +6,7 @@
 
    new SeabedAI.Board(root, { cards, defaults, saved, onChange })
      cards      { id: { el, title, min: [w, h], want: [w, h], small } }
-     .show(id) .hide(id) .fit() .reset() .setLocked(bool) .expand(id | null) .state()
+     .show(id) .hide(id) .showAll() .hideAll() .fit() .reset() .setLocked(bool) .expand(id | null) .state()
 
    Three sizes: 24 columns that fit the window (from 1180px wide, where cards can be moved), a two-column board that
    scrolls (from 720px), and one column (phones).
@@ -114,6 +114,12 @@
       if (this.shown.has(id)) return; const m = this.memory[id];
       this.commit(m && same(m.after, this.items) ? m.before : this.custom ? this.split(this.items, id) : this.pack(this.order.filter((k) => this.shown.has(k) || k === id)));
     }
+    // Clearing the board remembers the arrangement, so showing every card again puts each one back where it was
+    showAll() {
+      const rest = this.order.filter((id) => !this.shown.has(id)), m = this.memory.all; if (!rest.length) return; delete this.memory.all;
+      this.commit(m && !this.items.length ? m.before : this.custom && this.items.length ? rest.reduce((l, id) => this.split(l, id), this.items) : this.pack(this.order));
+    }
+    hideAll() { if (!this.items.length) return; if (this.open) this.expand(null); this.memory.all = { before: this.items }; this.commit([]); }
     fit() { this.expand(null); this.commit(this.pack(copy(this.items).sort(byPlace).map((i) => i.id))); }
     reset() { this.expand(null); this.custom = false; this.memory = {}; this.commit(this.pack(this.order.filter((id) => !this.cards[id].off))); }
     setLocked(on, quiet) { this.locked = on; this.root.classList.toggle('is-movable', this.movable); if (!quiet) this.onChange?.(this.state()); }

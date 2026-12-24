@@ -5,7 +5,6 @@
 
    Angular mapping
      session          → SessionService (auth guard + current user)
-     ROLES            → the Role type and its labels
      icon             → <app-icon name="…"> (Lucide)
      initMenu         → CDK Menu
      tooltips         → MatTooltip / CDK overlay (they flip the same way)
@@ -15,17 +14,7 @@
 (() => {
   const KEY = 'seabedai.session';
 
-  /* ── Roles: four seats, one for each of SeabedAI's working modules (Geophysics, Hydrography, Positioning, DataHub),
-     from the ASH product portfolio. To confirm against SeabedAI's role guides. ── */
-  const ROLES = {
-    geophysicist: { label: 'Geophysicist', icon: 'scan-search', does: 'Reviews side-scan and sub-bottom picks, and approves each one with its evidence.' },
-    hydrographer: { label: 'Hydrographic surveyor', icon: 'waves', does: 'Checks bathymetry and seabed mapping, line by line.' },
-    positioning: { label: 'Positioning surveyor', icon: 'crosshair', does: 'QCs GNSS and INS positioning, and fixes asset positions.' },
-    'data-manager': { label: 'Data manager', icon: 'database', does: 'Brings in survey data, and keeps its metadata and provenance.' },
-  };
-  const ROLE_LABEL = Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, v.label]));
-
-  /* ── Session (this browser tab): { user, demo: false } or { role, demo: true }.
+  /* ── Session (this browser tab): { user, demo: false } or { demo: true }.
      Kept in sessionStorage, and in window.name where storage is blocked, so signing in still reaches the next page. ── */
   const TAG = `${KEY}=`;
   const session = {
@@ -50,6 +39,7 @@
 
   /* ── Icons: Lucide (lucide.dev, ISC License), 24px grid, 2px stroke ── */
   const ICON = {
+    'settings-2': '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
     'ship': '<path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
     'scan-search': '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/>',
     'waves': '<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
@@ -99,23 +89,36 @@
   /* ── Menus (menu button pattern, as on AIROV and Smart GeoRisk) ───────────
      [data-menu] holds [data-menu-trigger] and [data-menu-panel]. Click or Enter / Space / ↓ opens it.
      ↑ ↓ Home End move between items, Esc, Tab or a click outside closes it. */
-  function initMenu(root, { onOpen } = {}) {
+  // hover: it also opens when a mouse points at the button, and closes when the mouse leaves both. A click or a key keeps it open. Touch taps, as before.
+  function initMenu(root, { onOpen, hover = false } = {}) {
+    let peek = false, timer = 0;   // peek: open only because the mouse is there
     const trigger = root.querySelector('[data-menu-trigger]'), panel = root.querySelector('[data-menu-panel]');
     const items = () => [...panel.querySelectorAll('[role^="menuitem"]:not([disabled])')];
-    const open = (where) => { onOpen?.(); panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); if (where === 'first') items()[0]?.focus(); if (where === 'last') items().at(-1)?.focus(); };
-    const close = ({ restoreFocus = false } = {}) => { if (panel.hidden) return; panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); if (restoreFocus) trigger.focus(); };
-    trigger.addEventListener('click', (e) => (panel.hidden ? open(e.detail === 0 ? 'first' : null) : close()));
+    const open = (where) => { clearTimeout(timer); peek = false; onOpen?.(); panel.hidden = false; trigger.setAttribute('aria-expanded', 'true'); if (where === 'first') items()[0]?.focus(); if (where === 'last') items().at(-1)?.focus(); };
+    const close = ({ restoreFocus = false } = {}) => { clearTimeout(timer); peek = false; if (panel.hidden) return; panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); if (restoreFocus) trigger.focus(); };
+    trigger.addEventListener('click', (e) => { if (panel.hidden || (peek && e.detail === 0)) open(e.detail === 0 ? 'first' : null); else if (peek) peek = false; else close(); });
     trigger.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); open('first'); }
       if (e.key === 'ArrowUp') { e.preventDefault(); open('last'); }
       if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); }
     });
     panel.addEventListener('keydown', (e) => {
+      peek = false;
       const list = items(), i = list.indexOf(document.activeElement), to = { ArrowDown: (i + 1) % list.length, ArrowUp: i <= 0 ? list.length - 1 : i - 1, Home: 0, End: list.length - 1 }[e.key];
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close({ restoreFocus: true }); } else if (e.key === 'Tab') close(); else if (to !== undefined) { e.preventDefault(); list[to]?.focus(); }
     });
     document.addEventListener('pointerdown', (e) => { if (!root.contains(e.target)) close(); });
     root.addEventListener('focusout', (e) => { if (e.relatedTarget && !root.contains(e.relatedTarget)) close(); });
+    if (hover) {
+      const enter = (e) => {
+        if (e.pointerType !== 'mouse' || e.buttons) return;   // not while a card is being dragged past
+        clearTimeout(timer);
+        if (panel.hidden && !document.querySelector('[data-menu-panel]:not([hidden])')) timer = setTimeout(() => { open(); peek = true; }, 80);
+      };
+      const leave = () => { clearTimeout(timer); if (peek) timer = setTimeout(close, 220); };   // time to cross the gap to the menu
+      for (const el of [trigger, panel]) { el.addEventListener('pointerenter', enter); el.addEventListener('pointerleave', leave); }
+      document.addEventListener('keydown', (e) => { if (peek && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }, true);
+    }
     return { open, close };
   }
 
@@ -211,5 +214,5 @@
     toast('Copied');
   }
 
-  window.SeabedAI = { ...(window.SeabedAI || {}), ROLES, ROLE_LABEL, session, notice, esc, icon, initMenu, toast, copy };
+  window.SeabedAI = { ...(window.SeabedAI || {}), session, notice, esc, icon, initMenu, toast, copy };
 })();

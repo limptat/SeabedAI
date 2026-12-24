@@ -1,12 +1,9 @@
 /* ──────────────────────────────────────────────────────────────────────────
    Login page (prototype)
-   Angular: LoginPageComponent with two Reactive Forms and a view signal
-     view = signal<'signin' | 'demo'>('signin');
+   Angular: LoginPageComponent with a Reactive Form
      signin = fb.group({ username: ['', Validators.required], password: ['', Validators.required] });
-     demo = fb.group({ role: ['geophysicist' as Role] });
-       // type Role = 'geophysicist' | 'hydrographer' | 'positioning' | 'data-manager'
    Sign in → AuthService.signIn(username, password) → router.navigate(['/home'])
-   Demo    → AuthService.signInDemo(role)           → router.navigate(['/home'])
+   Demo    → AuthService.signInDemo()               → router.navigate(['/home'])
    Both open the dashboard, home.html. Still signed in in this tab? Then it opens straight away.
 
    The seabed floor (below) is drawn here on two canvases; its colours come from the --floor-* values in
@@ -417,16 +414,9 @@
     }).observe(panel);
   })();
 
-  /* ── Views ──────────────────────────────────────────────────────────────── */
-  const { ROLE_LABEL, session, notice, toast, colorMode } = window.SeabedAI;
+  /* ── The way in ─────────────────────────────────────────────────────────── */
+  const { session, notice, toast, colorMode } = window.SeabedAI;
   const enter = (how = 'assign') => location[how](colorMode.carry('home.html', true));   // the dashboard, in the same colour mode
-  const views = Object.fromEntries([...document.querySelectorAll('[data-view]')].map((el) => [el.dataset.view, el]));
-
-  function show(name, { focus = true } = {}) {
-    Object.entries(views).forEach(([key, el]) => { el.hidden = key !== name; });
-    // Move focus to the new view's heading, so keyboard and screen-reader users land on it
-    if (focus) views[name].querySelector('[data-view-heading]')?.focus();
-  }
 
   /* ── Sign in ─────────────────────────────────────────────────────────── */
   const form = document.querySelector('[data-signin-form]');
@@ -455,7 +445,7 @@
     button.disabled = busy;
     button.setAttribute('aria-busy', String(busy));
     button.querySelector('[data-spinner]').classList.toggle('hidden', !busy);
-    if (label) button.querySelector('span[data-submit-label], span[data-demo-label]').textContent = label;
+    if (label) button.querySelector('[data-submit-label]').textContent = label;
   }
 
   // Errors show once a field has been left empty after typing (or on submit), then update as you type
@@ -523,23 +513,8 @@
   });
 
   /* ── Demo ────────────────────────────────────────────────────────────── */
-  const demoForm = document.querySelector('[data-demo-form]');
-  const demoBtn = demoForm.querySelector('[data-demo-submit]');
-  const role = () => demoForm.elements.role.value;
-  const demoLabel = () => `Enter as ${ROLE_LABEL[role()]}`;
-
-  document.querySelector('[data-open-demo]').addEventListener('click', () => show('demo'));
-  document.querySelector('[data-back]').addEventListener('click', () => { show('signin', { focus: false }); fields.username.focus(); });
-  demoForm.addEventListener('change', () => { demoForm.querySelector('[data-demo-label]').textContent = demoLabel(); });
-
-  demoForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    setBusy(demoBtn, true, 'Entering…');
-    setTimeout(() => {
-      session.set({ role: role(), demo: true });
-      enter();
-    }, 700);
-  });
+  // Straight in, with no role to pick, as on ARAH
+  document.querySelector('[data-open-demo]').addEventListener('click', () => { session.set({ demo: true }); enter(); });
 
   /* ── Coming and going ────────────────────────────────────────────────── */
   if (session.get()) enter('replace');                          // still signed in in this tab
@@ -547,6 +522,6 @@
   // Back from the dashboard with the browser's Back button: the buttons are ready again
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return; if (session.get()) { enter('replace'); return; }
-    setBusy(submitBtn, false, 'Sign in'); setBusy(demoBtn, false, demoLabel()); fields.password.value = '';
+    setBusy(submitBtn, false, 'Sign in'); fields.password.value = '';
   });
 })();
