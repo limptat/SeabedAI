@@ -38,7 +38,9 @@
       if (!this.valid(this.items)) { this.items = this.pack([...this.shown]); this.custom = false; }
       Object.entries(cards).forEach(([id, c]) => this.wire(id, c.el));
       root.classList.add('is-still'); this.place(); this.setLocked(this.locked, true);
-      new ResizeObserver(() => { root.classList.add('is-still'); this.place(); clearTimeout(this.calm); this.calm = setTimeout(() => root.classList.remove('is-still'), 120); }).observe(root.parentElement);
+      let frame = 0;
+      const follow = () => { root.classList.add('is-still'); this.place(); clearTimeout(this.calm); this.calm = setTimeout(() => root.classList.remove('is-still'), 120); };
+      new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(follow); }).observe(root.parentElement);
     }
     get mode() { const w = this.root.parentElement.offsetWidth; return w >= 1130 ? 'wide' : w >= 680 ? 'pair' : 'single'; }
     get movable() { return this.mode === 'wide' && !this.locked; }
